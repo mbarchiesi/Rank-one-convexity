@@ -1,0 +1,1587 @@
+\documentclass[11pt,a4paper,reqno,oneside]{amsart}
+\usepackage[width=158mm,height=242mm,headheight=14pt,headsep=13pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,tikz,etoolbox}
+\usepackage[expansion=false]{microtype}
+\usepackage{xcolor}
+\definecolor{blueink}{HTML}{174965}
+\definecolor{curvegreen}{HTML}{007464}
+\definecolor{rust}{HTML}{A04426}
+\usepackage[colorlinks=true,citecolor=blueink,linkcolor=blueink,urlcolor=blueink,
+  pdfauthor={Marco Barchiesi and Carlo Mantegazza},
+  pdftitle={Quasiconvexity and polyconvexity of homogeneous isotropic integrands in the plane}]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}
+\newcommand{\M}{\mathbb R^{2\times2}}
+\newcommand{\T}{\mathbb T^2}
+\newcommand{\SO}{\mathrm{SO}(2)}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\arx}[1]{\mbox{\href{https://arxiv.org/abs/#1}{arXiv:#1}}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\setlength{\emergencystretch}{1.2em}
+\setlength{\jot}{4pt}
+\allowdisplaybreaks[1]
+\raggedbottom
+\title[Homogeneous isotropic integrands in the plane]{Quasiconvexity and polyconvexity of\\
+homogeneous isotropic integrands in the plane}
+
+\author[M. Barchiesi]{Marco Barchiesi}
+\address[Marco Barchiesi]{
+Dipartimento di Matematica, Informatica e Geoscienze,
+Universit\`a degli Studi di~Trieste, Via Weiss 2 -- 34128 Trieste, Italy}
+\email{barchies@gmail.com}
+
+\author[C. Mantegazza]{Carlo Mantegazza}
+\address[Carlo Mantegazza]{Department of Mathematics and Applications ``Renato Caccioppoli'', Universit\`a di Napoli Federico II, Italy}
+\email{carlo.mantegazza@unina.it}
+
+\date{December 18, 2026}
+\subjclass[2020]{49J45, 26B25, 30C62}
+\keywords{Rank-one convexity, quasiconvexity, polyconvexity, isotropic integrands, Burkholder integrand}
+
+\newcommand{\preabstractsize}{\Small}
+\newcommand{\preabstractmargin}{3pc}
+\makeatletter
+\newbox\preabstractbox
+\newenvironment{preabstract}[1]{%
+\global\setbox\preabstractbox=\vtop\bgroup
+\normalfont\preabstractsize
+\list{}{\labelwidth\z@
+\leftmargin\preabstractmargin \rightmargin\leftmargin
+\listparindent\normalparindent \itemindent\z@
+\parsep\z@ \@plus\p@
+\let\fullwidthdisplay\relax}%
+\ifblank{#1}{\item[]}{\item[\hskip\labelsep\scshape#1.]}%
+}{%
+\endlist\egroup
+\ifx\@setabstract\relax\@setabstracta\fi}
+\pretocmd{\@setabstracta}{%
+\ifvoid\preabstractbox\else
+\skip@20\p@ \advance\skip@-\lastskip
+\advance\skip@-\baselineskip \vskip\skip@
+\box\preabstractbox
+\prevdepth\z@
+\fi}{}{}
+\makeatother
+
+\begin{document}
+
+\begin{preabstract}{AI statement}
+The proofs were developed and drafted by ChatGPT 6.3 Astra (OpenAI)
+and Claude Fable 5.2 (Anthropic) without significant human contribution.
+\end{preabstract}
+
+\begin{abstract}
+Let $p>1$. Every real-valued, positively $p$-homogeneous rank-one
+convex function on $\M$ invariant under left and right rotations is
+quasiconvex at every matrix. For $p>2$, such a function is polyconvex
+if and only if it is nonnegative. For $p=2$, it is always polyconvex.
+These two polyconvexity results answer Question~1.7 of Guerra and
+Kristensen. For $1<p<2$, polyconvexity is equivalent to convexity.
+A mixed rank-one variation yields two support constructions.
+For $p>2$, an explicit projection selects the determinant coefficient
+of a global minorant of the positive part for each interior subgradient
+of the one-dimensional profile. To prove quasiconvexity, we construct
+lower supports of the integrand itself without any sign restriction.
+For $p\ne2$ we use the quasiconvexity of the Burkholder--\v Sver\'ak
+integrand, proved by Agazzi et al. We include a proof of their
+inequality.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+We consider real-valued functions $F$ on $\M$. Throughout the paper
+\emph{isotropy} and \emph{positive $p$-homogeneity} mean, respectively,
+\begin{equation}\label{assumptions}
+ F(UAV)=F(A)\quad(U,V\in\SO),\qquad F(\rho A)=\rho^p F(A)\quad(\rho>0).
+\end{equation}
+In particular the values at matrices of opposite orientation can differ.
+Rank-one convexity means convexity on every affine line of rank-one
+direction. We use the periodic formulation of quasiconvexity on the
+unit torus $\T=\R^2/\mathbb Z^2$,
+\begin{equation}\label{qc}
+ F(A)\le \int_{\T} F(A+D\varphi(x))\dd x
+ \qquad\big(A\in\M,\ \varphi\in C^\infty(\T,\R^2)\big).
+\end{equation}
+Polyconvexity means that $F(A)=G(A,\det A)$ for a finite convex
+function $G$ on $\M\times\R$. In fact, any convex representative
+finite on the determinant graph is finite everywhere, as we recall
+in Section~\ref{sec:poly}.
+
+\begin{theorem}\label{main}
+Let $p>1$ and let $F:\M\to\R$ be continuous and satisfy
+\eqref{assumptions}. Then $F$ is quasiconvex if and only if it is
+rank-one convex.
+\end{theorem}
+
+\begin{theorem}\label{poly}
+Let $F$ satisfy the assumptions of Theorem~\ref{main} and be rank-one
+convex. Then the following statements hold.
+\begin{enumerate}
+\item[(i)] If $p>2$, then $F$ is polyconvex if and only if $F\ge0$.
+\item[(ii)] If $p=2$, then $F$ is polyconvex.
+\item[(iii)] If $1<p<2$, then $F$ is polyconvex if and only if it is convex.
+\end{enumerate}
+\end{theorem}
+
+In particular the positive part of every such $F$ is polyconvex for
+$p\ge2$, since taking the positive part preserves rank-one convexity
+and both symmetries in \eqref{assumptions}.
+
+\subsection{Background}
+Morrey's question \cite{Morrey,MorreyBook} asks whether rank-one
+convexity implies quasiconvexity. The general question remains open
+for $2\times2$ matrices \cite{Ca}. Theorem~\ref{main} gives an
+affirmative answer under \eqref{assumptions}, without any sign
+restriction. At $p=1$, Dacorogna proved that rank-one convexity in
+this class implies convexity \cite[Theorem~5.55(ii)]{Da}.
+
+For nonnegative integrands satisfying \eqref{assumptions}, Guerra and
+Kristensen \cite[Theorem~1.2]{GK} proved that rank-one convexity implies
+quasiconvexity at the matrices in $\R\,\mathrm O(2)$. For $1<p<2$ their
+argument assumed quasiconvexity of the Burkholder integrand $B_p$
+of Remark~\ref{rem:origin}. Agazzi et al.~\cite[Corollary~2]{Ag} have
+since proved this property. For $p\ge2$, Guerra and Kristensen proved
+polyconvexity at the same matrices \cite[Theorem~1.3]{GK} and global
+polyconvexity of the positive part of $B_p$
+\cite[Proposition~1.6]{GK}. They asked whether polyconvexity holds
+at every matrix for the whole nonnegative class
+\cite[Question~1.7]{GK}.
+
+Theorem~\ref{poly} answers this question. The main step is the
+sufficiency of nonnegativity in part~(i). Necessity in~(i) and the
+equivalence in~(iii) follow from classical growth bounds for
+polyconvex functions \cite[Corollary~5.9]{Da} independently of
+isotropy. We give the short scaling argument. At $p=2$,
+monotonicity at fixed determinant \cite[Proposition~3.3]{GK}
+leads directly to formula~\eqref{quadraticrep}.
+
+Cassese's Conjecture~1 \cite{Ca} concerns $p$-homogeneous rank-one
+convex functions on $\R^{d\times d}$, $p>1$, invariant under left
+and right rotations. It asserts quasiconvexity at the origin. In dimension two this follows
+from \cite[Theorem~4.2]{GK} and \cite[Corollary~2]{Ag}, as explained in
+Remark~\ref{rem:origin}. Theorem~\ref{main} gives quasiconvexity at
+every matrix.
+
+In other dimensions counterexamples to Morrey's implication include
+those of \v Sver\'ak \cite{Sv92} in dimension $3\times2$ and Agazzi,
+Bruno, Guerra and Pasqualotto \cite{ABGP} in dimension $2\times4$.
+Cassese \cite{Ca} constructed homogeneous counterexamples of every
+degree $p>1$ on $\R^{2\times m}$ for $m$ sufficiently large, and a
+quartic polynomial counterexample for $m=3$. Conti, Dolzmann and Dondl \cite{CDD}
+gave a frame-indifferent counterexample in dimension $3\times3$.
+
+\subsection{An example}
+For the Dacorogna--Marcellini energy \cite[Theorem~5.51]{Da},
+Bruno and Pasqualotto \cite[Theorem~1]{BP} proved by heat flow that
+the sharp threshold for quasiconvexity is $|\gamma|\le 2/\sqrt3$.
+They also showed that rank-one convexity and quasiconvexity coincide
+for all planar isotropic homogeneous quartic polynomials
+\cite[Theorem~2]{BP}. The energy corresponds to $p=4$ in the family
+\begin{equation}\label{family}
+ F_{\gamma,p}(A)=|A|^{p-2}\big(|A|^2-2\gamma\det A\big),\qquad
+ F_{\gamma,p}(0)=0,\qquad \gamma\in\R,
+\end{equation}
+where $|\cdot|$ denotes the Frobenius norm. For every $p>1$,
+Theorem~\ref{main} identifies the quasiconvexity range of
+\eqref{family} in $\gamma$ with its rank-one convexity range.
+For $p>2$, Theorem~\ref{poly} gives the intersection of this range
+with $[-1,1]$ as the polyconvexity range, since $2|\det A|\le |A|^2$
+with equality at $A=\diag(1,\pm1)$.
+Nonnegativity alone does not ensure rank-one convexity in this
+family. For instance, $F_{1,6}\ge0$, yet
+\[
+ \left.\frac{\mathrm{d}^2}{\mathrm{d}x^2}
+ F_{1,6}(\diag(x,\sqrt3))\right|_{x=1}
+ =\left.\frac{\mathrm{d}^2}{\mathrm{d}x^2}
+ \big[(x^2+3)^2(x-\sqrt3)^2\big]\right|_{x=1}=192-112\sqrt3<0 .
+\]
+
+\subsection{Two uses of the same rank-one variation}
+Let $u\ge |v|$ be the signed singular values of $A$, with $uv=\det A$.
+For $u>0$ write $F(A)=u^pg(v/u)$. A tangent to the convex profile $g$
+gives a homogeneous lower bound at every scale. Even for a convex
+integrand this bound can fail to be rank-one convex, as
+Example~\ref{worked} shows. When the tangent fails the test
+\eqref{test}, we subtract a multiple of the determinant from $F$
+so that the derivative in the anticonformal modulus $t=(u-v)/2$
+vanishes at the contact point. A mixed rank-one variation then
+controls the full two-variable Hessian of the corrected integrand
+there (Lemma~\ref{hessian}).
+
+For $p>2$, Proposition~\ref{projected} selects a determinant
+coefficient by the projection formula~\eqref{projectioncoef}.
+For each prescribed interior subgradient of $g$, this gives a global
+polyconvex minorant of $F_+=\max\{F,0\}$, with contact wherever the
+prescribed base value is nonnegative. When the projection moves
+the coefficient, Lemma~\ref{convexextension} constructs a convex
+extension in the variables $u+v$ and $uv$, after reflection if
+necessary. Sections~\ref{sec:local} and~\ref{sec:poly} give a
+self-contained proof of Theorem~\ref{poly}.
+
+To prove quasiconvexity we need lower supports of $F$ itself, also
+at negative values. In the case of a failed tangent test we use
+a second tangent, which gives a Burkholder integrand $B$. We compare
+an affine function $N$ of $u+v$ and $uv$ with the integrand obtained
+by continuing the profile along the second tangent. Minimizing the
+difference at each fixed $u$ reduces the comparison to one variable.
+The Hessian test excludes an interior maximum between the two roots
+of $N_v-B_v$. At the larger root $R$ we join $N$ to $B$ shifted
+down by a constant. This gives the second of the two support formulas in
+Theorem~\ref{support}. Section~\ref{sec:cutoff} gives the construction
+for smooth integrands, and Section~\ref{sec:limit} passes to the limit.
+
+Section~\ref{sec:blocks} deduces Theorem~\ref{main} from these
+supports using the quasiconvexity of the Burkholder--\v Sver\'ak
+integrand $L$, due to Agazzi et al.~\cite{Ag}. We call this result
+the \emph{disk inequality} and include a proof in
+Appendix~\ref{app:disk}. On symmetric matrices, Guerra \cite{Gu}
+used Morse theory to prove quasiconvexity of the Burkholder function
+and of the separating functions introduced by Sz\'ekelyhidi
+\cite{Szekelyhidi}.
+
+In Section~\ref{sec:flow}, Proposition~\ref{flow} gives a second
+proof of Theorem~\ref{main} using a continuously varying contact.
+In Section~\ref{sec:obstruction}, Proposition~\ref{separation}
+shows that for nonhomogeneous integrands the supports in
+Theorem~\ref{support} can be insufficient even when all degrees
+are allowed.
+
+\section{The profile and a mixed rank-one test}\label{sec:local}
+
+Throughout this section $p>1$ and $F:\M\to\R$ is rank-one convex
+and satisfies \eqref{assumptions}. A \emph{lower support} of $F$
+at a matrix $A_0$ is a function $h\le F$ on $\M$ such that
+$h(A_0)=F(A_0)$. We call $A_0$ a \emph{contact matrix}.
+
+We recall two elementary facts. First, every real-valued rank-one
+convex function is locally Lipschitz. Separate convexity bounds it
+above on boxes by its vertex values and below on smaller boxes by
+successive midpoint inequalities. Coordinate secants then give the
+Lipschitz bound. In particular, continuity is automatic in the
+rank-one convex direction of Theorem~\ref{main}.
+
+Second, polyconvexity implies quasiconvexity by Jensen's inequality
+and the identity $\int_{\T}\det(A+D\varphi)=\det A$. For continuous $F$, to deduce
+rank-one convexity from quasiconvexity, first extend
+\eqref{qc} to periodic Lipschitz maps by mollification. Testing with
+$a\psi(n\cdot x)$ for $n\in\mathbb Z^2\setminus\{0\}$ and a periodic
+sawtooth $\psi$ with two prescribed slopes of mean zero gives
+convexity along $a\otimes n$. Approximation of directions finishes
+the argument. The usual zero-boundary inequality follows from
+\eqref{qc} by extending a test by zero in a containing square and
+rescaling. Conversely one may multiply a periodic test by a cutoff
+on a square of side $M$, leaving a boundary layer of width one with
+bounded gradients, and then let $M\to\infty$.
+
+\subsection{Signed singular values}
+Identify $\R^2$ with $\mathbb C$ and write $Az=a_+z+a_-\bar z$. Set
+\[
+ s=|a_+|,\qquad t=|a_-|,\qquad u=s+t,\qquad v=s-t .
+\]
+We call $s$ and $t$ the conformal and anticonformal moduli,
+respectively. The signed singular values $u,v$ satisfy
+$\|A\|_{\op}=u$, $\det A=uv$ and $|A|^2=u^2+v^2$.
+Left and right rotations change the phases of $a_+,a_-$ independently.
+Consequently
+\begin{equation}\label{profile}
+ F(A)=f(u,v)=u^pg(w),\qquad w=v/u,\qquad
+ g(w)=F(\diag(1,w))\quad(-1\le w\le1)
+\end{equation}
+for $u>0$. At a nonzero contact matrix $A_0$, the corresponding
+value $w_0=v_0/u_0$ is the \emph{contact ratio}. We extend homogeneous
+expressions of positive degree by zero at the origin.
+
+Reflection $A\mapsto AS$, $S=\diag(1,-1)$, interchanges $s,t$ and
+reverses $v$. It preserves rank-one directions, acts on the lifted
+variables by the linear map $(A,d)\mapsto(AS,-d)$ and corresponds to
+reflecting the independent variable in \eqref{qc}. Hence it preserves
+all three convexity properties.
+
+The function $x\mapsto F(\diag(1,x))$ is a finite convex extension
+of $g$ to $\R$. In particular, all its subgradients on $[-1,1]$
+are bounded. We use $\partial g(w)$ at interior points only.
+
+At fixed $d=\det A$, the following function is nondecreasing
+\cite[Proposition~3.3]{GK}.
+\begin{equation}\label{monotone}
+ x\longmapsto x^{p/2}g(d/x),\qquad x=u^2\ge |d|,\quad x>0 .
+\end{equation}
+To see this,
+put $r=\sqrt{|d|}$ and $\sigma=\operatorname{sgn}d$. Along the line
+$\diag(r,\sigma r)+hE_{12}$, $F$ is even and convex in $h$.
+Since $x+d^2/x=2|d|+h^2$ for $x>0$, the larger root $x$ increases
+from $|d|$ to infinity for $h\ge0$. For $d=0$ we have $x=h^2$.
+For $|w|<1$, $\xi\in\partial g(w)$ and $|w|<x<1$ we obtain
+\[
+ g(w)\ge x^{p/2}g(w/x)
+ \ge x^{p/2}\big[g(w)+\xi(w/x-w)\big].
+\]
+The last expression agrees with $g(w)$ at $x=1$ and lies below
+it on the left. Its left derivative at $1$ is therefore nonnegative,
+which gives
+\begin{equation}\label{weakBE}
+ pg(w)-2w\xi\ge0 \qquad(\xi\in\partial g(w)).
+\end{equation}
+
+\subsection{Homogeneous approximation}\label{sec:approx}
+For integrands smooth off zero we use the strict ellipticity condition
+\begin{equation}\label{strict}
+ D^2F(A)[X,X]>0\qquad (A\ne0,\ \operatorname{rank}X=1).
+\end{equation}
+To preserve homogeneity we average over a logarithmic interval of
+radii proportional to $|A|$.
+
+\begin{lemma}\label{approx}
+Let $p>1$ and let $F:\M\to\R$ be rank-one convex and satisfy
+\eqref{assumptions}. Then $F$ is a locally uniform limit of
+rank-one convex functions $F_j$ satisfying \eqref{assumptions}, smooth
+off zero and satisfying \eqref{strict}. If $F\ge0$, one can take $F_j\ge0$.
+\end{lemma}
+\begin{proof}
+By local Lipschitz continuity we can control the error from
+differentiating the endpoints of the averaging interval.
+Let $\rho$ be a nonnegative smooth radial mollifier of mass one
+supported in the unit ball of $\R^4$ and put
+\[
+ V(A,z)=\int_{\R^4} F(A-e^zY)\rho(Y)\dd Y,\quad l(A)=\log|A| .
+\]
+Since $V(A,z)=e^{-4z}\int_{\R^4}F(Y)\rho(e^{-z}(A-Y))\dd Y$, the
+function $V$ is smooth in $(A,z)$. For fixed $z$ it is isotropic,
+since $\rho$ is invariant under $Y\mapsto UYU_1$ for $U,U_1\in\SO$, and
+rank-one convex, as an average of translates of $F$.
+For $0<\delta<1/2$ and $A\ne0$ take
+\[
+ G_\delta(A)=\frac{1}{|\log\delta|}
+ \int_{l(A)+2\log\delta}^{l(A)+\log\delta} V(A,z)\dd z,
+ \qquad G_\delta(0)=0 .
+\]
+Since $V(rA,z+\log r)=r^p V(A,z)$ for $r>0$, $G_\delta$ satisfies
+\eqref{assumptions}, and it is smooth off zero. Let $\mathrm{Lip}_F$ be a
+Lipschitz constant of $F$ on the ball of radius $2$. On the unit
+sphere and for $z\le\log\delta$ we have
+$|V(A,z)-F(A)|\le\mathrm{Lip}_F\, e^z\le\mathrm{Lip}_F\,\delta$, since $\rho$ is
+supported in the unit ball. Hence $G_\delta\to F$ uniformly on the
+unit sphere as $\delta\to0$.
+
+Differentiate twice in a rank-one direction $X$, using subscripts
+for derivatives and holding $z$ fixed in $V_X$. Apart from the
+nonnegative integral of $V_{XX}$, the terms in
+$|\log\delta|(G_\delta)_{XX}$ are
+\[
+ \left[\,2l_X V_X+l_{XX}V+l_X^2 V_z\,\right]_
+ {z=l(A)+2\log\delta}^{z=l(A)+\log\delta}.
+\]
+On $|A|=1$ and $z\le\log\delta$ the quantities $|V|$, $|D_A V|$
+and $|V_z|$ are bounded uniformly. For the last bound estimate
+$|V(A,z+h)-V(A,z)|$ by $\mathrm{Lip}_F$ times
+$e^z|e^h-1|\int |Y|\rho(Y)\dd Y$ for small $h$. The boundary terms
+are therefore bounded in modulus by $C|X|^2$ on the sphere.
+The least eigenvalue of $D^2|A|^p$ there is $p\min\{1,p-1\}>0$.
+Adding $C'|A|^p/|\log\delta|$ to $G_\delta$, with $C'$ large and
+independent of $\delta$, gives \eqref{strict} on the sphere and
+hence off zero. For each resulting function $F_j$, homogeneity
+and smoothness on the sphere give
+$|DF_j(A)|\le C_j|A|^{p-1}$ for $A\ne0$. Thus $F_j$ is $C^1$ at
+zero with derivative zero, so convexity holds also on rank-one lines
+through zero. Taking $\delta\downarrow0$ gives locally uniform
+convergence by homogeneity. If $F\ge0$, then $V\ge0$ and
+$G_\delta\ge0$, and the added radial term is nonnegative.
+\end{proof}
+
+We record two consequences for $g_j(w)=F_j(\diag(1,w))$.
+Convexity and uniform convergence on $[-2,2]$ bound $g_j'$ uniformly
+on $[-1,1]$. Moreover, for every $|w|<1$ and $\xi\in\partial g(w)$
+there are $w_j\to w$ with $g_j'(w_j)\to \xi$. Indeed, minimize
+$g_j(z)-\xi z+(z-w)^2$ over $[-1,1]$. The limiting objective has the
+unique minimizer $w$, so the minimizers $w_j$ tend to $w$. They are
+eventually interior and then $g_j'(w_j)=\xi-2(w_j-w)$.
+
+\subsection{Which tangents suffice?}
+For the rest of this section suppose $F$ is smooth off zero and
+satisfies \eqref{strict}. Put
+\[
+ \kappa=\frac{p-2}{p},\qquad k=|\kappa|,\qquad q=g',\qquad c=g''.
+\]
+Strict positivity in the direction $E_{22}$ gives
+$c>0$ on $[-1,1]$. The restriction to $\diag(1,w)$ is $|w|^p g(1/w)$
+outside this interval. Matching derivatives gives
+\begin{equation}\label{endder}
+ 2q(1)=pg(1),\qquad 2q(-1)=-pg(-1).
+\end{equation}
+At $\diag(1,w)+hE_{12}$ the two moduli are
+$\frac12\sqrt{(1+w)^2+h^2}$ and $\frac12\sqrt{(1-w)^2+h^2}$.
+For $-1<w<1$ we therefore obtain
+\begin{equation}\label{shear}
+ 0<D^2 F(\diag(1,w))[E_{12},E_{12}]
+       =\frac{pg(w)-2wq(w)}{1-w^2}.
+\end{equation}
+
+At a contact ratio $w_0\in(-1,1)$ the affine tangent
+$\ell_{w_0}(x)=g(w_0)+(x-w_0)q(w_0)$ gives a lower support
+$u^p\ell_{w_0}(w)$ by convexity of $g$. Writing
+$\ell_{w_0}(x)=C+q(w_0)x$, we distinguish the case
+\begin{equation}\label{test}
+ C\ge k|q(w_0)|\qquad\Longleftrightarrow\qquad
+ \ell_{w_0}(\kappa)\ge0\ \ \text{and}\ \ \ell_{w_0}(-\kappa)\ge0 .
+\end{equation}
+For $p=2$ we have $\kappa=0$, and \eqref{test} reads
+$\ell_{w_0}(0)=g(w_0)-w_0q(w_0)\ge0$, which holds by \eqref{shear}.
+For other exponents the same test determines which supports will
+work in both proofs.
+
+For $p\ne2$ define the following quantities, with $w<1$ in the
+formulas involving a denominator $1-w$.
+\begin{align}
+ \Delta(w)&=p\ell_w(\kappa)=pg(w)+(p-2-pw)q(w),\label{defD}\\
+ b(w)&=\frac{pg(w)-2wq(w)}{1-w},\qquad
+ J(w)=\frac{\Delta(w)}{1-w}=b(w)+(p-2)q(w),\label{defb}\\
+ \lambda(w)&=q(w)-b(w)=(p-1)q(w)-J(w).\label{deflambda}
+\end{align}
+By \eqref{endder}, $\Delta(1)=0$. Differentiating \eqref{defD}
+gives $\Delta'=p(\kappa-w)c$. Since $c>0$ and $-1<\kappa<1$,
+$\Delta$ increases strictly on $[-1,\kappa]$ and decreases strictly
+on $[\kappa,1]$. In particular $\Delta>0$ on $[\kappa,1)$.
+If \eqref{test} fails, reflect the integrand and contact matrix
+together if necessary so that $\Delta(w_0)<0$. Then $w_0<\kappa$,
+and there is a unique zero $w_*$ of $\Delta$ in $(w_0,\kappa)$.
+We have $\Delta<0$ throughout $[-1,w_*)$ and
+\begin{equation}\label{signs}
+ b(-1)=0,\; b>0\ \text{on }(-1,1),\;
+ (p-2)q(w_*)=-b(w_*)<0,\;
+ \Delta(-1)=p(2-p)g(-1)<0.
+\end{equation}
+Here the assertions about $b$ follow from \eqref{endder}
+and \eqref{shear}.
+
+\subsection{A determinant correction}
+Let $p\ne2$ and $-1<w<1$. At $(1,w)$ the function
+\[
+ N(u,v)=a+b(w)(u+v)+\lambda(w)uv
+\]
+has the same two first derivatives as $f$, and $a$ can be chosen
+to match values. The choice of $\lambda$ makes the derivative of
+$F-\lambda\det$ in the anticonformal modulus $t$ vanish there,
+since
+\begin{equation}\label{vanisht}
+ f_u(1,w)-f_v(1,w)+\lambda(w)(1-w)
+      =pg(w)-(1+w)q(w)+\lambda(w)(1-w)=0.
+\end{equation}
+The correction applies to $F$ itself. Along a variation for which
+$s''=0$, identity~\eqref{vanisht} eliminates the term involving $t''$.
+This allows us to test the Hessian on diagonal increments by adding
+suitable off-diagonal entries.
+
+\begin{lemma}\label{hessian}
+Under the smoothness and strict ellipticity assumptions above, let
+$p\ne2$, $-1<w<1$ and $\Delta(w)<0$. Then the two-variable Hessian of
+$f(u,v)-\lambda(w)uv$ at $(1,w)$ is positive definite. The coefficient
+$\lambda(w)$ is fixed when taking derivatives.
+\end{lemma}
+\begin{proof}
+Suppress the argument $w$. The Hessian is
+\[
+ \begin{pmatrix} A_2 & E\\ E&c\end{pmatrix},
+ \qquad
+ A_2=(p-1)(1-w)b+w^2c,\qquad E=(p-1)q-wc-\lambda=J-wc.
+\]
+If $E>0$, then $0<E<-wc$ since $J<0$. Hence $E^2<w^2c^2<A_2c$,
+where the last inequality uses $b>0$ by \eqref{shear}.
+Suppose $E\le0$ and put $y=-E/c\ge0$. Use the rank-one increment
+\[
+ X=\begin{pmatrix}1&\sqrt y\\ \sqrt y&y\end{pmatrix}.
+\]
+Along $\diag(1,w)+hX$, for small $h$,
+\[
+ 2s=1+w+h(1+y),\qquad
+ 2t=\sqrt{(1-w+h(1-y))^2+4h^2y}.
+\]
+Thus $(u',v')=(1,y)$ at zero. Since $s''=0$, the only additional
+term in the second derivative of $F-\lambda\det$ is its derivative
+in $t$ times $t''$, which vanishes by \eqref{vanisht}.
+The determinant is affine on this rank-one line. Thus \eqref{strict}
+yields
+\[
+ 0<D^2 F(\diag(1,w))[X,X]
+    = A_2+2Ey+cy^2=A_2-E^2/c .
+\]
+Since $c>0$, the claim follows.
+\end{proof}
+
+\section{Global polyconvexity}\label{sec:poly}
+
+\subsection{The coefficient of the determinant}
+We keep the assumptions and notation of Section~\ref{sec:local}
+and allow nonsmooth $F$. Write $f_+=\max\{f,0\}$.
+An expression $a+h_1u+h_2v+\Lambda uv$ is polyconvex if
+$h_1\ge |h_2|$. Indeed, $h_1u+h_2v=(h_1+h_2)s+(h_1-h_2)t$ is
+convex in $A$. At a normalized contact $(1,w)$, $|w|<1$, fix a
+slope $\xi\in\partial g(w)$ and put $\eta=pg(w)-w\xi$. Consider
+\begin{equation}\label{planelower}
+ P_{w,\xi,\Lambda}(u,v)
+ =g(w)+\eta(u-1)+\xi(v-w)+\Lambda(u-1)(v-w).
+\end{equation}
+At differentiability points $(\eta,\xi)=Df(1,w)$. The condition
+$h_1\ge |h_2|$ reads $\eta-\Lambda w\ge|\xi-\Lambda|$, or
+\begin{equation}\label{interval}
+ \Lambda\in I(w,\xi)=
+ \left[\frac{\xi-\eta}{1-w},\frac{\eta+\xi}{1+w}\right].
+\end{equation}
+Its length is $2(pg(w)-2w\xi)/(1-w^2)$, so the interval is nonempty
+by \eqref{weakBE}.
+
+For differentiable profiles and positive singular values, the
+interval in \eqref{interval} occurs in the planar criterion of
+\v Silhav\'y as stated by Mielke \cite[Theorem~4.1, (22)]{Mie}.
+See also the discussion of the work of Rosakis and \v Silhav\'y
+in \cite[p.~293]{Mie} and the local conditions in
+\cite[(23)--(24)]{Mie}. For signed singular values, Wiedemann and
+Peter \cite[Theorem~1.4 and Corollary~1.5]{WP} reduce polyconvexity
+to the existence of a convex representative on the diagonal minors
+$(u,v,uv)$, with Corollary~1.5 covering finite-valued functions.
+Here the issue is to select a single coefficient for each prescribed
+subgradient that gives a global lower bound on both orientations.
+
+\begin{proposition}[A global support inequality]\label{projected}
+Let $p>2$ and let $F:\M\to\R$ be rank-one convex and satisfy
+\eqref{assumptions}. For every $|w|<1$ and every $\xi\in\partial g(w)$
+set
+\begin{equation}\label{projectioncoef}
+ \Lambda=\operatorname{proj}_{I(w,\xi)}\big((p-1)\xi\big).
+\end{equation}
+Then
+\begin{equation}\label{projectedineq}
+ P_{w,\xi,\Lambda}(u,v)\le \max\{f(u,v),0\}\qquad(u\ge |v|).
+\end{equation}
+Equality holds at $(1,w)$ whenever $g(w)\ge0$. On rescaling the base point to
+$(u_0,u_0w)$ with $u_0>0$ the determinant coefficient becomes
+$u_0^{p-2}\Lambda$.
+\end{proposition}
+
+First suppose that $F$ is smooth off zero and satisfies \eqref{strict}.
+Write $\xi=q(w)$ and denote the endpoints in \eqref{interval} by
+$\lambda_-$ and $\lambda_+$. Direct substitution gives
+\begin{equation}\label{projtest}
+ (p-1)\xi-\lambda_-=\frac{p\ell_w(\kappa)}{1-w},\qquad
+ \lambda_+-(p-1)\xi=\frac{p\ell_w(-\kappa)}{1+w}.
+\end{equation}
+Thus the projection leaves $(p-1)\xi$ unchanged precisely in
+case \eqref{test}. Otherwise we may reflect so that $\Delta(w)<0$.
+Then $\Lambda=\lambda_-=\lambda(w)$ from \eqref{deflambda}.
+Reflection sends $(w,\xi,\Lambda)$ to $(-w,-\xi,-\Lambda)$.
+
+\subsection{When the coefficient is unchanged}
+Suppose \eqref{test} holds at $w_0$. After reflection write
+$\ell_{w_0}(x)=C-\mu x$, with $\mu\ge0$ and $C\ge\kappa\mu$. Then
+$f\ge T=u^{p-1}(Cu-\mu v)$. Here $\xi=-\mu$,
+$\eta=pC-(p-1)\mu w_0$ and $\Lambda=(p-1)\xi$. After the terms
+containing $w_0$ cancel, formula \eqref{planelower} becomes
+\[
+ N_T=-(p-1)C+pCu+\mu\big((p-2)-(p-1)u\big)v .
+\]
+We show $N_T\le T_+$, which implies \eqref{projectedineq} since
+$T\le f$. If $Cu\ge \mu v$, this follows from
+\begin{equation}\label{polyid}
+ T-N_T=C(p-1)(u-1)^2+
+ [u^{p-1}-1-(p-1)(u-1)](Cu-\mu v)\ge0 ,
+\end{equation}
+where the bracket is nonnegative by convexity of $u^{p-1}$.
+If $Cu<\mu v$, then $\mu>0$. Put $\tau=(p-2)/(p-1)$. For $u\ge\tau$
+the slope of $N_T$ in $v$ is nonpositive, whence
+\[
+ N_T(u,v)\le N_T(u,Cu/\mu)=-C(p-1)(u-1)^2 .
+\]
+For $u<\tau$ the slope is positive. Use $v\le u$ and
+$\mu\le C/\kappa$ to get
+\[
+ N_T(u,v)\le N_T(u,u)\le C\big[2pu-p+1-p(p-1)u^2/(p-2)\big]\le -C/(p-1),
+\]
+since the quadratic in the bracket is maximal at $u=\tau$.
+This proves \eqref{projectedineq} in the first case. The separate
+estimate for $Cu<\mu v$ is needed because the last term in
+\eqref{polyid} can be negative.
+
+\subsection{When the projection moves the coefficient}
+We use the coordinates
+\[
+ X=u+v=2s,\qquad Y=uv=\det A .
+\]
+Up to reflection and normalization these are the variables used
+by Guerra and Kristensen \cite[Proposition~4.8]{GK} for the positive
+part of the Burkholder integrand, following Iwaniec and
+Lutoborski \cite{IL}. Convexity in these variables can fail even
+for $F=u^p$. Indeed, writing $r=\sqrt{X^2/4-Y}$ and $u=X/2+r$ gives
+\[
+ \partial_{YY}(u^p)=
+ \frac{p u^{p-2}}{4r^3}\big((p-2)r-X/2\big)<0
+ \qquad\left(X>0,\quad 0<r<\frac{X}{2(p-2)}\right).
+\]
+We therefore keep the original profile only on the interval where
+Lemma~\ref{hessian} applies.
+
+\begin{lemma}\label{convexextension}
+Let $p>2$ and let $F$ satisfy the assumptions of
+Proposition~\ref{projected}. Suppose in addition that $F$ is smooth
+off zero and satisfies \eqref{strict}. Fix $w_0\in(-1,1)$ with
+$\Delta(w_0)<0$, and let $w_*$ be the unique zero of $\Delta$ in
+$(w_0,\kappa)$. Then there is a convex function $W$ on $[0,\infty)\times\R$,
+nondecreasing in its first argument, such that
+\[
+ W(u+v,uv)\le f(u,v)_+\qquad (u\ge |v|),
+\]
+with equality to $f(u,v)$ for $u>0$ and $-1\le v/u\le w_*$.
+\end{lemma}
+\begin{proof}
+Set $m=-q(w_*)=b(w_*)/(p-2)>0$. The tangent at $w_*$ is
+$m(\kappa-w)$, so $g(w)\ge m(\kappa-w)>0$ for $w\le w_*$. Put
+\begin{equation}\label{clipped}
+ \widehat g(w)=
+ \begin{cases}
+  g(w) & w\le w_*,\\
+  m(\kappa-w)_+ & w>w_* .
+ \end{cases}
+\end{equation}
+The two branches of \eqref{clipped} have matching first derivatives
+at $w_*$. Thus $\widehat g$ is convex, and $\widehat g\le g_+$
+by the tangent inequality.
+Write $a_\kappa=\kappa/(1+\kappa)^2<1/4$. For $X>0$ and
+$Y<a_\kappa X^2$ set
+\begin{equation}\label{inverseXY}
+ u=\tfrac12\big(X+\sqrt{X^2-4Y}\big),\quad v=X-u,\quad
+ W(X,Y)=u^p\widehat g(v/u).
+\end{equation}
+For $X>0$ and $Y\ge a_\kappa X^2$ set $W=0$. This gives
+$W(u+v,uv)=u^p\widehat g(v/u)$ on the cone minus the ray $v=-u$,
+since $Y/X^2=w/(1+w)^2$ increases strictly
+with $w$ on $(-1,1)$. The continuous extension to $X=0$ is
+$W(0,Y)=g(-1)(-Y)_+^{p/2}$, as follows from \eqref{inverseXY}.
+Since $g(-1)>0$ by \eqref{signs}, this gives the value
+$f(u,-u)=f(u,-u)_+$ on the remaining ray.
+
+On the region $-1<w<w_*$ we have
+\[
+ W_X=u^{p-1}b(w)>0,\qquad W_Y=u^{p-2}\lambda(w).
+\]
+Indeed, $f_u=W_X+vW_Y$ and $f_v=W_X+uW_Y$ there, so these formulas
+follow from \eqref{vanisht}, $f_v(1,w)=q(w)=b(w)+\lambda(w)$ and
+homogeneity.
+The map $\Theta(u,v)=(u+v,uv)$ has Jacobian determinant $u-v>0$.
+The chain rule gives
+\begin{equation}\label{congruence}
+ \begin{aligned}
+ (D\Theta)^{T}D^2W\,D\Theta
+ &=D^2 f(u,v)-W_Y D^2(uv)\\
+ &=u^{p-2}\begin{pmatrix}
+ (p-1)(1-w)b+w^2c & J-wc\\ J-wc & c
+ \end{pmatrix}.
+ \end{aligned}
+\end{equation}
+The $2\times2$ matrix on the right of \eqref{congruence} is the
+Hessian of $f-\lambda(w)uv$ at $(1,w)$, with $w$ held fixed in the
+coefficient. It is positive definite by Lemma~\ref{hessian}.
+Since $D\Theta$ is invertible, $D^2W$ is positive definite there.
+For $w_*<w<\kappa$, the same calculation with the affine profile
+$m(\kappa-w)$ gives $b=m(p-2)>0$ and $J=c=0$. Thus $W_X>0$ and
+$D^2W$ is positive semidefinite in this region.
+
+Across $w=w_*$ the first derivatives agree. Each line intersects
+the interface $Y=w_*X^2/(1+w_*)^2$ at most twice unless it lies on
+it. At each crossing the one-dimensional derivatives agree, so the
+restriction to the line remains convex. A line contained in the
+interface is possible only for $w_*=0$. On that line
+$W(X,0)=g(0)X^p$ is convex since $g(0)>0$ in this case.
+
+Near $w=\kappa$ the affine profile
+continues smoothly past $\kappa$ with the same Hessian calculation.
+Here $W$ is the maximum of this locally convex continuation and zero.
+Thus $W$ is locally convex on the open half-plane $X>0$ and hence
+convex there by restriction to segments. It is also nondecreasing
+in $X$ on every horizontal line. Both properties extend to $X=0$
+by continuity.
+\end{proof}
+
+The function $(A,d)\mapsto W(2s(A),d)$ is convex because
+$s$ is convex and $W$ is convex and nondecreasing in its first
+argument. Its restriction to $d=\det A$ is a single polyconvex
+minorant of $F_+$ agreeing with $F$ throughout $-1\le v/u\le w_*$.
+Under the hypotheses of Lemma~\ref{convexextension},
+Remark~\ref{rem:alternative} proves the global bound
+\eqref{projectedineq} directly for a fixed contact ratio $w_0$.
+
+\begin{proof}[Completion of the proof of Proposition~\ref{projected}]
+In the remaining smooth case take $\Delta(w_0)<0$ after reflection,
+so that $w_0<w_*$. By the proof of Lemma~\ref{convexextension},
+$W$ is differentiable at the image
+$(1+w_0,w_0)$ of $(1,w_0)$, with value $g(w_0)$ and gradient
+$(b(w_0),\lambda(w_0))$. By convexity, the supporting plane of $W$
+there lies below $W$ on $[0,\infty)\times\R$. Substituting
+$(X,Y)=(u+v,uv)$ in this plane gives
+\[
+ g(w_0)+b(w_0)(u+v-1-w_0)+\lambda(w_0)(uv-w_0).
+\]
+Since $\xi-\lambda(w_0)=b(w_0)=\eta-\lambda(w_0)w_0$, this is exactly
+\eqref{planelower} with $\Lambda=\lambda(w_0)=\lambda_-$, the projected
+coefficient by \eqref{projtest}. Lemma~\ref{convexextension} now gives
+$P_{w_0,\xi,\Lambda}(u,v)\le W(u+v,uv)\le f(u,v)_+$.
+
+For a general $F$ and a prescribed $\xi\in\partial g(w)$ take the
+approximants and the points $w_j$ of Section~\ref{sec:approx} with
+$g_j'(w_j)\to\xi$. Both endpoints in \eqref{interval} converge,
+since $|w|<1$. The projection onto a closed interval is continuous
+in its argument and in both endpoints, including for a singleton.
+Pass to the limit in \eqref{projectedineq}. Equality at the stated
+contacts follows by evaluation, and rescaling
+$P$ to $u_0^pP(u/u_0,v/u_0)$ gives the claimed coefficient.
+\end{proof}
+
+\subsection{The classification}
+\begin{proof}[Proof of Theorem~\ref{poly}]
+Suppose $p>2$ and $F\ge0$. Proposition~\ref{projected} gives a
+polyconvex lower support at every point with $|v|<u$. At
+$v=\sigma u$, $\sigma=\pm1$, a lower support is
+\[
+ g(\sigma)(\sigma\det A)_+^{p/2}.
+\]
+It is convex in the determinant and lies below $F$ by
+\eqref{monotone} and nonnegativity. The zero function supports $F$
+at the origin.
+
+For $p=2$, \eqref{weakBE} gives $g(w)-w\xi\ge0$ for every
+$\xi\in\partial g(w)$, without a sign assumption on $F$. The tangent
+inequalities for the profile give
+\begin{equation}\label{quadraticrep}
+ F(A)=\sup_{\substack{|w|<1\\ \xi\in\partial g(w)}}
+ \big\{(g(w)-w\xi)\|A\|_{\op}^2+\xi\det A\big\}.
+\end{equation}
+Indeed, for $u>0$ this is the perspective formula
+$F=xg(d/x)$ with $x=u^2$ and $d=\det A$. At $|v|=u>0$ equality
+follows by boundedness of the slopes as $w$ approaches the endpoint.
+At zero both sides vanish.
+
+In both cases take the supremum of the corresponding convex
+functions of $(A,d)$, with $d$ replacing $\det A$. This yields a
+convex representative, finite everywhere. Indeed, given $(A,d)$,
+choose $H$ with $\det H=d-\det A$. Then
+\[
+ \tfrac12\big(\det(A+H)+\det(A-H)\big)=\det A+\det H=d .
+\]
+Thus $(A,d)$ is the midpoint of two points on the determinant graph,
+where the supremum is finite.
+
+Finally any finite convex representative is the supremum of its
+affine minorants. Thus a polyconvex $F$ is a supremum of expressions
+$a+\langle M,A\rangle+\lambda\det A$, where $M\in\M$ and
+$\langle M,A\rangle=\operatorname{tr}(M^TA)$. For $p>2$ evaluate a
+single such lower bound at $\rho A$, divide by $\rho^p$ and let
+$\rho\to\infty$ to obtain $F(A)\ge0$. For $1<p<2$, division by
+$\rho^2$ and passage to the limit give $\lambda\det A\le0$ for all
+$A$, forcing $\lambda=0$ in every support. This proves convexity.
+The converse in (iii) is immediate.
+\end{proof}
+
+\section{Two forms of lower support}\label{sec:blocks}
+
+\subsection{The disk inequality and homogeneous supports}
+We use the function of Burkholder and \v Sver\'ak \cite{Bu,Sv90},
+its rescalings and their differences from the determinant. For $r>0$ set
+\begin{equation}\label{blocks}
+ L(A)=
+ \begin{cases}
+  \det A & u\le1,\\
+  2s-1 & u\ge1,
+ \end{cases}
+ \quad L_r(A)=r^2L(A/r),\quad
+ D_r=L_r-\det=(u-r)_+(r-v).
+\end{equation}
+The two formulas for $L$ agree at $u=1$. The disk inequality of
+Agazzi et al.~\cite[Theorem~1]{Ag} is \eqref{qc} for $L$ at every
+matrix (Theorem~\ref{disk} in Appendix~\ref{app:disk}). By rescaling and the
+null Lagrangian property of the determinant, $L_r$ and $D_r$ are
+quasiconvex. Nonnegative superpositions retain this property whenever
+the integrals converge absolutely and uniformly on bounded matrix
+sets, by Fubini's theorem. The weights must be nonnegative, whereas
+$D_r$ itself is negative when $u\ge v>r$.
+
+Recall that $k=|p-2|/p$. For $p\ne2$ the two functions $u^p(k\pm w)$
+are quasiconvex. In our normalization, the two integral formulas of
+Baernstein and Montgomery-Smith \cite[(1.2b) and (1.2a)]{BM} read
+\begin{align}
+ u^p(k-w)&=(p-1)(p-2)\int_0^\infty D_r\,r^{p-3}\dd r
+                      && (p>2),\label{rayhigh}\\
+ u^p(k+w)&=(p-1)(2-p)\int_0^\infty L_r\,r^{p-3}\dd r
+                      && (1<p<2).\label{raylow}
+\end{align}
+Both identities follow by splitting the integral at $u$.
+In \eqref{rayhigh}, $D_r$ is bounded near zero uniformly on bounded
+matrix sets and vanishes above $u$. In fact,
+\[
+ \int_0^u(u-r)(r-v)\,r^{p-3}\dd r
+ =u^p\Big(\frac{1+w}{p-1}-\frac{w}{p-2}-\frac1p\Big).
+\]
+In \eqref{raylow} one has $L_r=2rs-r^2$ for $r\le u$ and
+$L_r=\det A$ for $r\ge u$, so that
+\[
+ \int_0^\infty L_r\,r^{p-3}\dd r
+ =u^p\Big(\frac{1+w}{p-1}-\frac1p+\frac{w}{2-p}\Big).
+\]
+Here $L_r=O(r)$ at zero and $L_r=O(1)$ at
+infinity uniformly for bounded $A$. Reflection gives the other sign.
+
+\begin{lemma}\label{raycriterion}
+For $C,\zeta\in\R$ the function $T=u^p(C+\zeta w)$ is rank-one convex if and
+only if $C\ge k|\zeta|$. Under this condition it is quasiconvex.
+\end{lemma}
+\begin{proof}
+On the line $\diag(1,x)$ the function equals $C+\zeta x$ for $|x|\le1$
+and $|x|^p(C+\zeta/x)$ otherwise. The derivative jumps at $1$ and $-1$
+are $pC+(p-2)\zeta$ and $pC-(p-2)\zeta$, respectively. Both must be
+nonnegative. Conversely, for $p\ne2$, the condition puts $T$ in
+the positive cone generated by $u^p(k\pm w)$. For $p=2$ use
+$T=Cu^2+\zeta\det A$ and convexity of $u^2$.
+\end{proof}
+
+\begin{remark}[Comparison at the origin]\label{rem:origin}
+Quasiconvexity at zero already follows from
+\cite[Theorem~4.2]{GK} and \cite[Corollary~2]{Ag}. In the
+normalization of \cite{GK}, put $B_p(A)=u^p(k+w)$. The integrand in
+\cite[(2)]{Ag} equals $\frac{p}{2(p-1)}B_p(A)$ for $1<p<2$ and
+$\frac p2 B_p(A\diag(1,-1))$ for $p\ge2$. Both normalizations
+therefore give the same quasiconvexity assertion.
+
+By \eqref{weakBE}, $g(0)\ge0$. For $p>2$, if $F$ takes a negative
+value, \eqref{monotone} gives a negative endpoint value of $g$.
+Reflect so that $g(-1)<0$ and multiply $F$ by a positive constant
+to match $B_p$ at $\diag(1,-1)$. For $1<p<2$, if $F\not\equiv0$,
+at least one endpoint value is positive. Indeed, if both were
+nonpositive, convexity and $g(0)\ge0$ would force equality in
+the midpoint inequality and hence $g\equiv0$. Reflect and rescale
+to match $B_p$ at $\diag(1,1)$.
+
+In both cases \eqref{profile} gives the required dependence on
+$(u^2,\det A)$. By \cite[Theorem~4.2]{GK} the normalized integrand
+dominates $B_p$ and agrees with it at zero. The other cases are
+immediate or follow from Theorem~\ref{poly}(ii).
+\end{remark}
+
+\begin{remark}[Subquadratic growth]
+For $1<p<2$ the positive part of $u^p(k+w)$ is quasiconvex by
+\eqref{raylow} and stability under finite maxima in
+\eqref{qc}: if two functions satisfy \eqref{qc}, so does their
+maximum. On diagonal matrices in the open region
+$|v|<u$, $k+v/u>0$, its Hessian has zero $vv$ entry and mixed
+entry $(p-1)u^{p-2}\ne0$. It is therefore not convex. This is the
+Burkholder example of \cite[Remark~1.4]{GK}, up to normalization.
+\end{remark}
+
+\subsection{The support theorem}
+The first support below lifts an affine minorant of the profile.
+The second is affine in $u+v$ and $uv$ up to a radius $R$, with
+additional terms involving $D_r$ above that radius. The construction
+of both supports is independent of the disk inequality. We use
+that inequality to prove their quasiconvexity.
+
+\begin{theorem}\label{support}
+Let $p>1$ and let $F:\M\to\R$ be continuous, rank-one convex and
+satisfy \eqref{assumptions}. At every matrix $A_0$ there is a lower
+support of one of the following forms, allowing reflection in the
+second form.
+\begin{align}
+ h&=u^p(C+\zeta w),\qquad C\ge k|\zeta|,\quad C,\zeta\in\R,\label{typeI}\\
+ h&=a+b(u+v)+\lambda uv+
+       \alpha D_R+\beta\int_R^\infty D_r\,r^{p-3}\dd r ,
+       \quad b,\alpha,\beta\ge0,\quad a,\lambda\in\R .
+       \label{typeII}
+\end{align}
+In \eqref{typeII} one can take $R\ge\|A_0\|_{\op}$, $R>0$.
+The support at zero can always be chosen as in \eqref{typeI}.
+\end{theorem}
+
+The last two terms of \eqref{typeII} are the integral of $D_r$
+against the nonnegative measure on radii
+\[
+ \alpha\delta_R+\beta\,\mathbf{1}_{[R,\infty)}(r)\,r^{p-3}\dd r .
+\]
+
+\begin{proof}[Deduction of Theorem~\ref{main}]
+The first form is quasiconvex by Lemma~\ref{raycriterion}. In the
+second form $u+v=2s$ is convex, $uv$ is a null Lagrangian, and the
+integral is over a bounded range of radii on bounded matrix sets.
+Thus the second form is also quasiconvex. For a support at $A_0$,
+\[
+ F(A_0)=h(A_0)\le\int_{\T} h(A_0+D\varphi)\dd x
+                   \le\int_{\T} F(A_0+D\varphi)\dd x .
+\]
+The converse was recalled in Section~\ref{sec:local}.
+\end{proof}
+
+For the proof of Theorem~\ref{support}, we normalize nonzero contacts
+to $u_0=1$. Indeed $h_\rho(A)=\rho^p h(A/\rho)$ preserves the two forms
+and sends the cutoff $R$ to $\rho R$, since
+$\rho^2D_r(A/\rho)=D_{\rho r}(A)$. For smooth strictly elliptic
+integrands and $|w_0|<1$, any tangent satisfying~\eqref{test}
+gives a support of type~\eqref{typeI}. Section~\ref{sec:cutoff}
+treats the remaining interior contacts. We then pass to the limit
+in Section~\ref{sec:limit} to obtain the general result.
+
+\section{Joining two lower bounds at one radius}\label{sec:cutoff}
+
+Under the assumptions of Theorem~\ref{support}, suppose $F$ is smooth
+off zero and satisfies \eqref{strict}. Fix $u_0=1$, $|w_0|<1$ and
+suppose \eqref{test} fails. Then $p\ne2$, and after reflection if
+necessary we have $\Delta(w_0)<0$. We need a comparison with $F$
+itself, including the region where $F$ is negative. Write
+\[
+ b_0=b(w_0),\quad \lambda_0=\lambda(w_0),\quad
+ N=a_0+b_0(u+v)+\lambda_0uv,\quad
+ a_0=g(w_0)-b_0(1+w_0)-\lambda_0w_0 .
+\]
+Thus $N$ touches $f$ to first order at $(1,w_0)$. At the unique
+zero $w_*$ of $\Delta$ in $(w_0,\kappa)$, the tangent to $g$
+passes through $(\kappa,0)$. Put
+\begin{equation}\label{defB}
+ m=-q(w_*),\qquad B(u,v)=m u^p(\kappa-v/u),\qquad
+ H(u)=N_v-B_v=b_0+\lambda_0u+m u^{p-1}.
+\end{equation}
+In particular $B\le f$ everywhere. Since $m(p-2)>0$,
+$H$ is strictly convex for $u>0$, with
+\[
+ H(0)=b_0>0,\qquad H(1)=q(w_0)-q(w_*)<0.
+\]
+Also $H(u)\to+\infty$ at infinity. For $p>2$ this follows from $m>0$.
+For $1<p<2$ we have $q(w_0)>0$ by \eqref{defb} and $J(w_0)<0$,
+so $\lambda_0=(p-1)q(w_0)-J(w_0)>0$.
+Let $r_1<1<R$ be the two positive roots of $H$. Both roots give
+agreement of the slopes in $v$. The larger root is beyond the
+contact radius $1$ and has $H'(R)>0$, the sign needed for the
+coefficient of $D_R$ in Corollary~\ref{glue}.
+
+Continue $g$ to the right of $w_*$ by its tangent there, keeping
+the negative values of the tangent. More precisely, set
+\[
+ \bar g(w)=
+ \begin{cases}
+   g(w) & w\le w_*,\\
+   m(\kappa-w) & w>w_*,
+ \end{cases}
+ \qquad
+ \bar f(u,v)=u^p\bar g(v/u).
+\]
+Then $\bar g$ is convex and $C^1$, and $B\le\bar f\le f$.
+
+\begin{proposition}[Comparison up to the second root]\label{comparison}
+Under the assumptions of Theorem~\ref{support}, suppose $p\ne2$,
+$F$ is smooth off zero and satisfies \eqref{strict}, and
+$|w_0|<1$ with $\Delta(w_0)<0$. With $N,\bar f$ as above and $R$
+the larger zero of $H$ in \eqref{defB}, one has
+\[
+ N(u,v)\le\bar f(u,v)\le f(u,v)\qquad (|v|\le u\le R).
+\]
+Moreover $B(R,v)-N(R,v)$ is a strictly positive constant independent of $v$.
+\end{proposition}
+\begin{proof}
+Put
+\[
+ \Phi(u,w)=\bar f(u,uw)-N(u,uw),\qquad
+ K(u)=\min_{-1\le w\le1}\Phi(u,w).
+\]
+The function $K$ is continuous up to $u=0$. We prove that it is
+positive on $[0,R]$ except at $u=1$, where it vanishes.
+
+For $0<u<r_1$ the slope $N_v$ exceeds the largest slope of $\bar f$
+in $v$ by $H(u)>0$. The minimum is attained at $v=u$. Using
+$\bar g(1)=m(\kappa-1)$ and $p(\kappa-1)=-2$, we get
+$K(u)=-\frac{2m}{p}u^p-a_0-2b_0u-\lambda_0u^2$ and $K'(u)=-2H(u)<0$.
+
+For $r_1<u<R$ the slope inequality reverses. There is a unique
+minimizer $v(u)\in[-u,uw_*)$. Indeed, $\bar f-N$ is convex in $v$,
+strictly convex for $v\le uw_*$ since $c>0$, and strictly increasing
+for $v\ge uw_*$, where its slope in $v$ is $-H(u)>0$.
+The minimizing ratio $w(u)=v(u)/u$ is continuous by compactness
+and uniqueness. For two nearby radii, evaluating $\Phi$ at their
+respective minimizing ratios bounds the difference quotient of $K$
+between two partial difference quotients with the ratio held fixed.
+They have the same limit. Thus
+\[
+ K'(u)=\partial_u\Phi(u,w(u))
+      =(\bar f-N)_u(u,v(u))+w(u)(\bar f-N)_v(u,v(u)).
+\]
+
+At a minimizer $v(u)=-u$ the one-sided slope inequality reads
+$u^{p-1}q(-1)\ge b_0+\lambda_0u$. Hence, including at a transition
+to the endpoint, \eqref{endder} gives
+\[
+ K'(u)=p g(-1)u^{p-1}+2\lambda_0u
+       =-2\big(u^{p-1}q(-1)-\lambda_0u\big)\le-2b_0<0.
+\]
+At a stationary point of $K$ in $(r_1,R)$ the minimizer is therefore
+interior, with $-1<w=w(u)<w_*$. Here $\bar f=f$ locally.
+First $(f-N)_v=0$ by minimality in $v$, and then $(f-N)_u=0$
+by the formula for $K'$. Hence
+\[
+ f_v=b_0+\lambda_0u,\qquad f_u=b_0+\lambda_0v,\qquad
+ \lambda_0=u^{p-2}\lambda(w).
+\]
+The third identity follows by subtraction and \eqref{vanisht}.
+As $w<w_*$, Lemma~\ref{hessian} and homogeneity give positive
+definiteness of the Hessian of $f-N$ at this point. It is a strict
+local minimum in the two variables. By continuity of the minimizer
+and $w<w_*$, it gives a strict local minimum of $K$ as well.
+
+At $u=1$ the minimizing ratio is $w_0$ and $K(1)=K'(1)=0$,
+since $N(1,\cdot)$ is the tangent $\ell_{w_0}$ to $\bar g$ at
+$w_0$ and $N$ touches $f$ to first order at $(1,w_0)$.
+Thus $1$ is a strict local minimum of $K$. If $K(u_2)\le0$ for
+some $u_2\in[r_1,R]\setminus\{1\}$, the maximum of $K$ on the
+closed interval between $1$ and $u_2$ is positive and attained in
+its interior. Such a maximum would be stationary and hence a strict
+local minimum, a contradiction. This proves strict positivity also
+at the two roots, without differentiating there. The decrease on
+$(0,r_1)$ and continuity give positivity on $[0,r_1]$.
+
+Finally $H(R)=0$ makes $B(R,v)-N(R,v)$ independent of $v$.
+Since $\bar f\ge B$ with equality for $w\ge w_*$, this constant
+equals $K(R)>0$.
+\end{proof}
+
+\begin{corollary}\label{glue}
+Under the hypotheses and with the notation of
+Proposition~\ref{comparison}, a lower support of the form
+\eqref{typeII} at $(1,w_0)$ is
+\begin{equation}\label{glued}
+ h=N+H'(R)D_R+
+       m(p-1)(p-2)\int_R^\infty D_r\,r^{p-3}\dd r .
+\end{equation}
+\end{corollary}
+\begin{proof}
+Take $h=N$ up to $R$ and $h=B-K(R)$ above $R$. By
+Proposition~\ref{comparison} the two pieces agree at $R$ and yield
+a lower support. To recover \eqref{glued}, write $h=P(u)+vQ(u)$.
+The jump of $Q'$ at $R$ is $-H'(R)$ and that of $P'$ is $RH'(R)$,
+using $H(R)=0$. On $u>R$,
+\[
+ -Q''=m(p-1)(p-2)u^{p-3},\qquad P''=-uQ'' .
+\]
+Integrating twice and using $D_r=(u-r)_+(r-v)$ gives \eqref{glued}.
+The coefficients of $D_R$ and of the integral are both positive
+because $H'(R)>0$ and $m(p-2)>0$.
+\end{proof}
+
+\begin{example}\label{worked}
+Even for $F(A)=|A|^4$, the homogeneous tangent need not work.
+Here $g(w)=(1+w^2)^2$. At $w_0=-1/2$ the tangent is
+$\ell_{w_0}(x)=5/16-5x/2$ and $\ell_{w_0}(1/2)=-15/16$.
+Instead $w_*=-1/3$, $m=40/27$ and
+\[
+ N=-\tfrac{35}{16}+\tfrac52(u+v)-5uv,\qquad
+ H(u)=\tfrac52-5u+\tfrac{40}{27}u^3 .
+\]
+The two positive roots are $r_1=3(\sqrt3-1)/4$ and $R=3/2$.
+At the larger root, $H'(R)=5$ and
+$K(R)=B(R,0)-N(R,0)=35/16$. Thus $h=B-35/16$ for $u\ge3/2$.
+Formula \eqref{glued} gives $h=N+5D_{3/2}+
+\frac{80}{9}\int_{3/2}^\infty D_r\,r\dd r$. This example isolates
+the obstruction to using homogeneous tangents even when the original
+integrand is convex. Figure~\ref{fig:example} illustrates the
+construction.
+\end{example}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[font=\small,>=stealth,xscale=.955]
+ \begin{scope}[x=4.05cm,y=0.93cm]
+ \draw[->,black!65] (-.88,0)--(.8,0) node[right] {$w$};
+ \draw[->,black!65] (0,-1.07)--(0,3.48);
+ \draw[blueink,very thick,domain=-.875:.76,samples=60] plot (\x,{(1+\x*\x)^2});
+ \draw[rust,thick,dashed,domain=-.86:.55] plot (\x,{.3125-2.5*\x});
+ \draw[curvegreen,thick,domain=-.86:.7] plot (\x,{40/27*(.5-\x)});
+ \draw[black!55,densely dotted] (-.5,0)--(-.5,1.5625) (-.3333,0)--(-.3333,1.23457)
+ (.5,0)--(.5,-.9375);
+ \fill[blueink](-.5,1.5625)circle(1.7pt) (-.33333,1.23457)circle(1.7pt);
+ \fill[rust](.5,-.9375)circle(1.7pt);
+ \fill[curvegreen](.5,0)circle(1.7pt);
+ \node[below] at (-.53,0) {$w_0$};
+ \node[below] at (-.305,0) {$w_*$};
+ \node[above] at (.51,.045) {$\kappa$};
+ \node[blueink] at (.71,2.77) {$g$};
+ \node[curvegreen,anchor=south] at (.32,.39) {$\ell_{w_*}$};
+ \node[rust,anchor=east] at (.31,-.78) {$\ell_{w_0}$};
+ \end{scope}
+ \begin{scope}[xshift=4.7cm,x=3.45cm,y=1.09cm]
+ \draw[->,black!65](-.04,0)--(2.01,0) node[right] {$u$};
+ \draw[->,black!65](0,-1.03)--(0,3.02);
+ \draw[blueink,very thick,domain=0:1.858,samples=60] plot (\x,{2.5-5*\x+40*\x*\x*\x/27});
+ \draw[black!55,densely dotted] (1,0)--(1,-1.01852);
+ \fill[blueink](.54904,0)circle(1.7pt) (1.5,0)circle(1.7pt) (1,-1.01852)circle(1.7pt);
+ \node[below left] at (.55,0) {$r_1$};
+ \node[below right] at (1.5,0) {$R$};
+ \node[above] at (1,0) {$1$};
+ \node[blueink] at (1.64,2.33) {$H$};
+ \end{scope}
+\end{tikzpicture}
+\caption{The construction in Example~\ref{worked}. Left, the tangent
+at $w_0$ is negative at $\kappa$, while the tangent at $w_*$ vanishes
+there. Right, the second zero of the slope difference $H$ determines
+where the two pieces of the support meet.}\label{fig:example}
+\end{figure}
+
+\begin{remark}[An alternative proof of the projected bound]\label{rem:alternative}
+For $p>2$, Proposition~\ref{comparison} also gives a direct proof
+of \eqref{projectedineq} when $F$ satisfies \eqref{strict}, is smooth off
+zero and $\Delta(w_0)<0$.
+Lemma~\ref{convexextension} gives the additional conclusion that a
+single convex extension works throughout an interval of ratios.
+
+Indeed, by \eqref{projtest} the projected plane is $N$.
+Proposition~\ref{comparison} gives $N\le f$ for $u\le R$.
+Since $J(w_0)=b_0+(p-2)q(w_0)<0$ and $b_0>0$, we have
+$q(w_0)<0$ and $\lambda_0=q(w_0)-b_0<0$. On the ray where $B$
+vanishes, set
+\[
+ n(u)=N(u,\kappa u)=a_0+(1+\kappa)b_0u+\kappa\lambda_0u^2 .
+\]
+This quadratic is strictly concave, and
+\[
+ n(1)=\ell_{w_0}(\kappa)=\frac{\Delta(w_0)}p<0,\qquad
+ n'(1)=(1-\kappa)b_0+2\kappa q(w_0)=\frac{2J(w_0)}p<0 .
+\]
+Consequently $n(u)<0$ for $u\ge1$. Fix $u\ge R$. If $v\ge\kappa u$,
+then $N_v=b_0+\lambda_0u\le q(w_0)<0$ gives $N(u,v)\le n(u)<0$.
+If $v\le\kappa u$, then $(N-B)_v=H(u)\ge0$ gives
+$N(u,v)-B(u,v)\le n(u)<0$. Since $B\le f$, both cases give
+$N\le f_+$, as required.
+\end{remark}
+
+\subsection{Exact supports without smoothness}\label{sec:limit}
+\begin{proof}[Proof of Theorem~\ref{support}]
+Let $F_j$ be the approximations of Lemma~\ref{approx} with profiles
+$g_j$. Recall from Section~\ref{sec:approx} that $g_j$ and
+$g_j'$ are uniformly bounded on $[-1,1]$.
+
+Consider first a nonzero contact, normalized to $u_0=1$, and take
+$w_j\in(-1,1)$ tending to $w_0\in[-1,1]$. At $(1,w_j)$ take the
+homogeneous tangent from \eqref{test} or the support \eqref{glued}
+of Corollary~\ref{glue}.
+Pass to a subsequence of a fixed type and orientation, reflecting
+both the profiles and the ratios if necessary. For \eqref{typeI}
+both coefficients are bounded by the profile and derivative bounds,
+so a further subsequence gives convergence of both coefficients.
+For \eqref{glued}, the inequality $J_j(w_j)<0$ gives
+\[
+ 0<b_j(w_j)<|p-2|\,|g_j'(w_j)|.
+\]
+Thus $a_{0,j},b_{0,j},\lambda_{0,j}$ and $m_j$ are bounded as well.
+After a further subsequence they converge, and $R_j\to R$ in the
+extended interval $[1,\infty]$. If $R<\infty$, the two coefficients
+\[
+ \alpha_j=\lambda_{0,j}+(p-1)m_jR_j^{p-2},\qquad
+ \beta_j=m_j(p-1)(p-2)
+\]
+converge. The corresponding terms in \eqref{glued} converge locally
+uniformly because $R_j\ge1$, $D_r$ is jointly continuous in $A,r$
+and $D_r(A)=0$ for $r\ge u$. If $R=\infty$, both terms eventually
+vanish on each compact set, irrespective of the size of $\alpha_j$.
+In that case take $\alpha=\beta=0$ and any finite $R\ge1$ in
+\eqref{typeII}.
+
+In either construction, undo any reflection. Local uniform
+convergence of the supports and of $F_j$ preserves the lower bound
+and contact at $(1,w_0)$, including $w_0=\pm1$.
+Scaling gives all nonzero contacts.
+
+At zero we can work directly with the original profile. Recall
+that $\kappa=(p-2)/p$ and $k=|\kappa|$. The convex extension
+$x\mapsto F(\diag(1,x))$ equals $|x|^pg(1/x)$ for $|x|>1$.
+Comparing its one-sided derivatives at $1$ and $-1$ gives
+\[
+ 2g'_-(1)\le pg(1),\qquad 2g'_+(-1)\ge-pg(-1).
+\]
+The two endpoint supporting lines therefore yield
+\[
+ g(\kappa)\ge g(1)-\tfrac2p g'_-(1)\ge0,\qquad
+ g(-\kappa)\ge g(-1)+\tfrac2p g'_+(-1)\ge0 .
+\]
+For $k>0$, let $w$ minimize $g$ on $[-k,k]$. If $-k<w<k$,
+take $\xi=0\in\partial g(w)$, so $g(w)\ge0$ by \eqref{weakBE}.
+If $w=-k$ take $\xi=g'_+(-k)\ge0$, and if $w=k$ take
+$\xi=g'_-(k)\le0$. In each case $g(w)+\xi(x-w)$ is a supporting
+line of $g$ nonnegative on $[-k,k]$. For $k=0$ use the line
+$g(0)+\xi x$ with any $\xi\in\partial g(0)$ and apply \eqref{weakBE}.
+Writing the resulting line as $C+\xi x$, its nonnegativity at
+$\pm k$ gives $C\ge k|\xi|$. Thus its homogeneous lift is a lower
+bound of type~\eqref{typeI} with equality at the origin.
+\end{proof}
+
+\section{A support with a continuously varying contact}\label{sec:flow}
+
+For smooth strictly elliptic integrands, a single lower bound
+and its dilates treat all ratios for which $\Delta<0$. This gives
+a second proof of Theorem~\ref{main} using Lemma~\ref{hessian}
+directly, without Proposition~\ref{comparison}. Here the measure
+on radii has a general density and no atom. Section~\ref{sec:cutoff}
+gives the more specific form~\eqref{typeII}.
+
+\begin{proposition}\label{flow}
+Under the assumptions of Theorem~\ref{support}, let $p\ne2$ and
+suppose $F$ is smooth off zero and satisfies \eqref{strict}.
+If $\Delta<0$ somewhere, write $\{\Delta<0\}=[-1,w_*)$.
+There is a nonnegative locally integrable function $\varrho$ on
+$[1,\infty)$ such that
+\begin{equation}\label{flowsupport}
+ h=g(-1)+q(-1)+q(-1)\det A+\int_1^\infty D_r(A)\varrho(r)\dd r
+\end{equation}
+lies below $F$ and touches it at some point of each ratio
+$w\in[-1,w_*)$.
+\end{proposition}
+\begin{proof}
+For $u\ge1$ solve
+\begin{equation}\label{ode}
+ u w'(u)=-J(w(u))/c(w(u)),\qquad w(1)=-1.
+\end{equation}
+The solution is increasing and has range $[-1,w_*)$. Indeed
+\[
+ \log u=\int_{-1}^{w(u)}\frac{c(x)}{-J(x)}\dd x ,
+\]
+where the integral diverges logarithmically at $w_*$ because
+$J'(w_*)=p(\kappa-w_*)c(w_*)/(1-w_*)>0$.
+With $w=w(u)$ set
+\[
+ Q(u)=u^{p-1}q(w),\qquad P(u)=u^p\big(g(w)-wq(w)\big).
+\]
+The tangent inequality gives $P(u)+vQ(u)\le f(u,v)$, with equality
+at $v=z(u)=uw(u)$. We chose \eqref{ode} so that
+\begin{equation}\label{contacts}
+ Q'=u^{p-2}\lambda(w),\qquad P'=u^{p-1}b(w)=Q-uQ',
+ \qquad P''=-uQ'' .
+\end{equation}
+These identities follow by differentiation using
+\eqref{defb}--\eqref{deflambda}. To determine the sign, differentiate
+$Q=f_v(u,z)$ and $P=f(u,z)-zQ$. We get
+$Q'=f_{uv}+f_{vv}z'$ and $P'=f_u-zQ'$. Thus, for $u>1$,
+\[
+ (z-u)Q''=P''+zQ''
+          =f_{uu}-\frac{(f_{uv}-Q')^2}{f_{vv}}>0.
+\]
+The right side is the Schur complement of $f_{vv}$ in the
+Hessian of $f-\Lambda\,uv$ at $(u,z)$ with $\Lambda=Q'(u)$
+held fixed. It is positive by Lemma~\ref{hessian}, since
+$Q'=u^{p-2}\lambda(w)$ and the Hessian of $f$ scales by the
+same factor $u^{p-2}$. As $z<u$, we have $Q''<0$.
+
+For $0\le u\le1$ extend $P(u)=g(-1)+q(-1)$ and $Q(u)=q(-1)u$.
+Both extensions are $C^1$ at $1$ by $b(-1)=0$ and \eqref{contacts}.
+Since $(p-2)g(-1)>0$ by \eqref{signs} and
+$q(-1)=-pg(-1)/2$, we have $Q(u)\le u^{p-1}q(-1)$ for $0<u<1$.
+The minimum of $f(u,v)-vQ(u)$ is therefore attained at $v=-u$.
+At this endpoint,
+\[
+ P(u)-uQ(u)=g(-1)\big[1-p/2+(p/2)u^2\big]\le g(-1)u^p.
+\]
+This is the tangent inequality at $1$ for
+$x\mapsto g(-1)x^{p/2}$, which is convex in both exponent ranges
+since $(p-2)g(-1)>0$. The comparison extends to zero by continuity.
+Integrating \eqref{contacts} twice gives \eqref{flowsupport}
+with $\varrho=-Q''$ for $u>1$ and no atom at $1$ by $C^1$ matching.
+\end{proof}
+
+The dilates $\rho^p h(A/\rho)$ preserve the comparison with $F$
+and move a contact along its ray. Applying the same argument to the
+reflected integrand treats the other possible failure of
+\eqref{test}. The remaining interior ratios admit homogeneous
+supports. By the disk inequality and Lemma~\ref{raycriterion},
+all these supports are quasiconvex. This proves \eqref{qc} at
+interior ratios. Continuity in the base matrix gives the endpoint
+ratios and the origin. Finally \eqref{qc} passes to locally uniform
+limits, so Lemma~\ref{approx} gives Theorem~\ref{main}.
+
+\section{A limitation of the support theorem}\label{sec:obstruction}
+
+The homogeneity assumption matters for the representation in
+Theorem~\ref{support}. Even allowing all exponents at once, the
+two types of supports and their positive sums need not suffice for
+a smooth isotropic quasiconvex function. We refer to the unshifted
+blocks $D_r$ and their reflections as centered blocks.
+
+\begin{proposition}\label{separation}
+There is a smooth isotropic $G:\M\to\R$ such that
+$G-\epsilon|\cdot|^2$ is quasiconvex for some $\epsilon>0$ and, at
+$A_0=\diag(1,-2/5)$,
+\[
+ \sup\{h(A_0):h\le G,\ h\in\mathcal H\}<G(A_0).
+\]
+Here $\mathcal H$ consists of finite linear combinations with
+nonnegative coefficients of the functions in \eqref{typeI} and
+\eqref{typeII} and their reflections, with arbitrary $p>1$ and $R>0$.
+\end{proposition}
+\begin{proof}
+Consider the probability measure
+\[
+ \nu=\tfrac35\delta_0+\tfrac3{10}\delta_{\diag(2,-2)}
+              +\tfrac1{10}\delta_{\diag(4,2)} .
+\]
+Its barycenter is $A_0$ and the expectations of $s,t,\det$ equal
+their values $3/10,7/10,-2/5$ at $A_0$. We first show
+$\int D_r\dd\nu\ge D_r(A_0)$ and the reflected inequality for
+all $r>0$. For $r\le1$ use
+\begin{equation}\label{diskshift}
+ D_r=2rs-r^2-\det A+(r-u)_+(r-v).
+\end{equation}
+The last term is nonnegative and vanishes at $A_0$. The same
+holds after reflection. For $r\ge1$ both values at $A_0$ vanish.
+On $[1,2]$ the expectations of the original and reflected blocks
+are, respectively,
+\[
+ \frac{2+3r-2r^2}{5},\qquad \frac{-2+7r-2r^2}{5}.
+\]
+Both quadratics are concave and nonnegative at the endpoints.
+On $[2,4]$ only $(u,v)=(4,2)$ can contribute, giving
+$(4-r)(r\mp2)/10\ge0$. Both expectations vanish above $4$.
+Since $\nu$ preserves the determinant, the same Jensen inequalities
+hold for $L_r$ and its reflection. Formulas
+\eqref{rayhigh}--\eqref{raylow} and convexity of $u^2$ for $p=2$
+therefore cover \eqref{typeI}. For \eqref{typeII} we use the
+equalities for $s,t,\det$ and integrate the inequalities for the
+blocks. Thus $\int h\dd\nu\ge h(A_0)$ for every $h\in\mathcal H$.
+
+Now let $S_\theta z=e^{i\theta}\bar z$ and define
+$G_0(A)=(2\pi)^{-1}\int_0^{2\pi}D_1(A+S_\theta)\dd\theta$.
+Matrix translations preserve quasiconvexity, and the circular
+average restores isotropy. Averaging \eqref{diskshift} yields
+\[
+ G_0=2s-\det A+\Psi(s,t),\qquad
+ \Psi(s,t)=\frac1{2\pi}\int_0^{2\pi}
+ \big((1-s)_+^2-|t+e^{i\theta}|^2\big)_+\dd\theta .
+\]
+The three atoms have $(s,t)=(0,0),(0,2),(3,1)$, where $\Psi=0$.
+At $A_0$ the integrand in $\Psi$ is positive for
+$|\theta-\pi|<\arccos(5/7)$. Hence
+\[
+ G_0(A_0)-\int G_0\dd\nu
+ =\frac1{2\pi}\int_0^{2\pi}(-1-\tfrac75\cos\theta)_+\dd\theta
+ =\frac{2\sqrt6/5-\arccos(5/7)}{\pi}>0 .
+\]
+Convolve $G_0$ with a compactly supported smooth radial probability
+kernel of sufficiently small radius. This preserves quasiconvexity by
+averaging translates, and it preserves isotropy by rotational invariance
+of the kernel on $\R^4$. The strict gap persists by convergence at the
+four matrices involved. Adding $\epsilon|A|^2$ reduces the gap by
+$\epsilon(\int |A|^2\dd\nu-|A_0|^2)=81\epsilon/25$, so a sufficiently
+small $\epsilon>0$ preserves the strict inequality. The resulting
+$G$ has the stated properties since every $h\in\mathcal H$ below
+$G$ satisfies $h(A_0)\le\int G\dd\nu$.
+\end{proof}
+
+Since $\nu$ has finite support, the Jensen inequality at $A_0$
+is preserved under pointwise limits and finite-valued suprema.
+Thus even these operations on the centered tests cannot recover
+$G$. Since $\int G\dd\nu<G(A_0)$ for a quasiconvex $G$, the measure
+$\nu$ fails the quasiconvex Jensen inequality. This separates the
+centered tests from translated tests and leaves Morrey's question open.
+
+\appendix
+\section{The disk inequality}\label{app:disk}
+
+The following theorem is due to Agazzi et al.~\cite[Theorem~1]{Ag}.
+We give the disk case of their projection argument
+\cite[Lemmas~3--4]{Ag}.
+
+\begin{theorem}[Agazzi et al.~\cite{Ag}]\label{disk}
+The function $L$ in \eqref{blocks} satisfies \eqref{qc} at every
+$A\in\M$.
+\end{theorem}
+
+\begin{proof}
+For a matrix $M$ put
+\[
+ x=(M_{11},M_{12}),\qquad y=(M_{22},-M_{21}).
+\]
+Then $x\cdot y=\det M$ and $|x+y|=2s$. Moreover $|v|\le|x|\le u$,
+since $x$ is the first row of $M$. The identity
+$\det M-(2s-1)=(1-u)(1-v)$ is nonnegative if $u\le1$ and nonpositive
+if $u\ge1\ge v$. Hence
+\[
+ L(M)\ge |x+y|-1,\qquad
+ L(M)\ge x\cdot y\quad\text{if }|x|\le1.
+\]
+Consequently
+\begin{equation}\label{pointwise}
+ L(M)\ge Z\cdot y+Z\cdot(x-Z)
+ \quad\text{if } |Z|=1\ \text{or if } Z=x\text{ and }|x|\le1.
+\end{equation}
+At any mean matrix $A$ with $\|A\|_{\op}\ge1$ the first convex
+lower bound gives \eqref{qc} directly.
+
+Suppose $\|A\|_{\op}\le1$ and let $M=A+D\varphi$ in \eqref{qc}.
+Now $x=a+D\eta$ where $a$ is the first row of $A$ and
+$\eta=\varphi_1$, while $\operatorname{div}y=0$. Project $\eta$ in
+$L^2(\T)$ onto
+\[
+ \mathcal C=\{\zeta\in W^{1,\infty}(\T): |a+D\zeta|\le1
+                                  \text{ a.e.}\}.
+\]
+This convex set contains zero. If $\zeta_j\in\mathcal C$ converges
+in $L^2$, the gradients are bounded in $L^\infty$ by $1+|a|$.
+Along a subsequence they converge weakly-$*$ in $L^\infty$
+to the gradient of the limit. The limit has a Lipschitz representative
+and the constraint passes to it by weak-$*$ closedness of the unit ball. Thus $\mathcal C$ is closed in $L^2$.
+Denote the projection by $\zeta$, put $Z=a+D\zeta$ and
+$e=\eta-\zeta$, and use the continuous representatives of $\zeta$
+and $e$. The projection inequality reads
+\begin{equation}\label{project}
+ \int_{\T} e(\chi-\zeta)\le0
+ \qquad(\chi\in\mathcal C).
+\end{equation}
+
+On $\{e=0\}$, $Z=x$ almost everywhere by locality of the gradient,
+and then $|x|\le1$.
+On $\{e\ne0\}$ we claim $|Z|=1$ almost everywhere. In a local chart
+write $\mathcal U(\tau)=a\cdot\tau+\zeta(\tau)$. It is $1$-Lipschitz on balls,
+so $|D\mathcal U|\le1$ at every point of differentiability, and $D\mathcal U=Z$
+almost everywhere. If $\mathcal U$ is differentiable at
+$\tau_0$, $|D\mathcal U(\tau_0)|<1$ and $e(\tau_0)>0$, take a small ball about
+$\tau_0$ where $e>0$. By differentiability, on the sphere of
+sufficiently small radius $r$,
+\[
+ \mathcal U(\tau)>\mathcal U(\tau_0)-r+\epsilon
+ \quad\text{for }0<\epsilon<\tfrac12(1-|D\mathcal U(\tau_0)|)r .
+\]
+Replacing $\mathcal U$ inside the ball by its maximum with
+$\mathcal U(\tau_0)+\epsilon-|\tau-\tau_0|$ gives an admissible
+variation $\chi\ge\zeta$, with $\chi>\zeta$ near $\tau_0$. Then
+$\int_{\T}e(\chi-\zeta)>0$, contradicting \eqref{project}. For
+$e(\tau_0)<0$ use the minimum with the opposite cone. The claim
+follows by Rademacher's theorem.
+
+Finally $\zeta(\cdot\pm h)\in\mathcal C$ by translation invariance.
+Use both translates in \eqref{project} and add. Writing
+$\delta_h e=e(\cdot+h)-e$, we obtain
+\[
+ 0\ge\int_{\T}e\big(\zeta(\cdot+h)+\zeta(\cdot-h)-2\zeta\big)
+   =-\int_{\T}\delta_h e\,\delta_h\zeta .
+\]
+Divide by $|h|^2$, pass to the limit along each coordinate direction
+by $L^2$ convergence of difference quotients and sum. Since
+$\int_{\T}De=0$, this gives
+\[
+ \int_{\T} Z\cdot(x-Z)=\int_{\T} D\zeta\cdot De\ge0.
+\]
+Integration of \eqref{pointwise}, which applies almost everywhere by
+the two previous paragraphs, gives $\int_{\T}L(M)\ge\int_{\T}Z\cdot y$.
+Since $\operatorname{div}y=0$ and $\zeta$ is periodic,
+$\int_{\T}D\zeta\cdot y=0$. Therefore
+$\int_{\T}L(M)\ge a\cdot\int_{\T}y=\det A=L(A)$.
+\end{proof}
+
+\section*{Acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models
+through the \mbox{ChatGPT} for Academic Researchers program.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{6pt}
+\raggedright
+
+\bibitem{Ag}
+A.~Agazzi, K.~Astala, R.~Ba\~nuelos, G.~Bruno, G.~Cassese, D.~Faraco,
+A.~Guerra, M.~Hormozi, B.~Kirchheim, A.~Koski, V.~Kova\v c,
+J.~Kristensen, F.~Pasqualotto, I.~Prause, E.~Saksman, V.~\v Sver\'ak,
+L.~Sz\'ekelyhidi, R.~Tione, A.~Volberg and H.~Yang,
+\emph{Sharp higher integrability theory, Part I: The $L^p$-norm of
+the Beurling--Ahlfors transform}, \arx{2609.28311v2} (2026).
+
+\bibitem{ABGP}
+A.~Agazzi, G.~Bruno, A.~Guerra and F.~Pasqualotto,
+\emph{Morrey's problem in $\R^{2\times4}$ and $\R^{3\times3}_{\rm sym}$},
+\arx{2608.12298} (2026).
+
+\bibitem{BM}
+A.~Baernstein II and S.~J.~Montgomery-Smith,
+\emph{Some conjectures about integral means of $\partial f$ and
+$\bar\partial f$}, in \emph{Complex Analysis and Differential Equations}
+(Uppsala, 1997), Acta Univ. Upsaliensis, Ser.~C \textbf{64} (1999), 92--109.
+\arx{math/9709215}.
+
+\bibitem{BP}
+G.~Bruno and F.~Pasqualotto,
+\emph{Quasiconvexity for the Dacorogna--Marcellini energy},
+\arx{2608.06367} (2026).
+
+\bibitem{Bu}
+D.~L.~Burkholder, \emph{Differential subordination of harmonic functions
+and martingales}, in \emph{Harmonic Analysis and Partial Differential
+Equations}, Lecture Notes in Math. \textbf{1384}, Springer, Berlin,
+1989, 1--23. \doi{10.1007/BFb0086792}.
+
+\bibitem{Ca}
+G.~Cassese, \emph{A solution to Morrey's problem in $\R^{2\times m}$},
+\arx{2608.03488v3} (2026).
+
+\bibitem{CDD}
+S.~Conti, G.~Dolzmann and P.~Dondl, \emph{A frame-indifferent
+rank-one convex function in three dimensions which is not
+quasiconvex}, \arx{2610.31886} (2026).
+
+\bibitem{Da}
+B.~Dacorogna, \emph{Direct Methods in the Calculus of Variations},
+second edition, Applied Mathematical Sciences \textbf{78}, Springer,
+New York, 2008. \doi{10.1007/978-0-387-55249-1}.
+
+\bibitem{Gu}
+A.~Guerra, \emph{Quasiconvexity of the Burkholder function on
+symmetric matrices}, \arx{2608.23388} (2026).
+
+\bibitem{GK}
+A.~Guerra and J.~Kristensen, \emph{Automatic quasiconvexity of homogeneous
+isotropic rank-one convex integrands}, Arch. Ration. Mech. Anal.
+\textbf{245} (2022), 479--500. \doi{10.1007/s00205-022-01792-2}.
+
+\bibitem{IL}
+T.~Iwaniec and A.~Lutoborski, \emph{Polyconvex functionals for nearly
+conformal deformations}, SIAM J. Math. Anal. \textbf{27} (1996), 609--619. \doi{10.1137/0527033}.
+
+\bibitem{Mie}
+A.~Mielke, \emph{Necessary and sufficient conditions for polyconvexity of
+isotropic functions}, J. Convex Anal. \textbf{12} (2005), 291--314.
+\doi{10.68381/jca12021}.
+
+\bibitem{Morrey}
+C.~B.~Morrey Jr., \emph{Quasi-convexity and the lower semicontinuity of
+multiple integrals}, Pacific J. Math. \textbf{2} (1952), 25--53.
+\doi{10.2140/pjm.1952.2.25}.
+
+\bibitem{MorreyBook}
+C.~B.~Morrey Jr., \emph{Multiple Integrals in the Calculus of Variations},
+Grundlehren der mathematischen Wissenschaften \textbf{130}, Springer,
+Berlin, 1966. Digital reprint, \doi{10.1007/978-3-540-69952-1}.
+
+\bibitem{Sv90}
+V.~\v Sver\'ak, \emph{Examples of rank-one convex functions},
+Proc. Roy. Soc. Edinburgh Sect. A \textbf{114} (1990), 237--242.
+\doi{10.1017/S0308210500024410}.
+
+\bibitem{Sv92}
+V.~\v Sver\'ak, \emph{Rank-one convexity does not imply quasiconvexity},
+Proc. Roy. Soc. Edinburgh Sect. A \textbf{120} (1992), 185--189.
+\doi{10.1017/S0308210500015080}.
+
+\bibitem{Szekelyhidi}
+L.~Sz\'ekelyhidi Jr., \emph{Rank-one convex hulls in $\M$},
+Calc. Var. Partial Differential Equations \textbf{22} (2005), 253--281.
+\doi{10.1007/s00526-004-0272-y}.
+
+\bibitem{WP}
+D.~Wiedemann and M.~A.~Peter, \emph{Characterization of polyconvex
+isotropic functions}, Calc. Var. Partial Differential Equations
+\textbf{65} (2026), article 115. \doi{10.1007/s00526-025-03222-z}.
+
+\end{thebibliography}
+\end{document}

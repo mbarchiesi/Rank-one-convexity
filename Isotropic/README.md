@@ -14,16 +14,15 @@ which the paper proves in Appendix A. That inequality is not proved in Lean: it
 is the hypothesis `DiskQC`. The other direction of Theorem 1.1 and all of
 Theorem 1.2 are proved without it.
 
-This folder contains a report on what the Lean development verifies, and the
-Lean package:
+This folder contains the paper (the PDF posted on the preprint page, version
+of 18 December 2026, and its TeX source), a report on what the Lean development
+verifies, and the Lean package:
 
-| Report on the formalization | Lean package | Statements to read |
-|---|---|---|
-| [PDF](Isotropic_rank-one_formal_verification.pdf), [TeX](Isotropic_rank-one_formal_verification.tex) | [`lean/`](lean), library `Paper1` | [`Statements.lean`](lean/Paper1/Statements.lean) |
+| Paper | Report on the formalization | Lean package | Statements to read |
+|---|---|---|---|
+| [PDF](Isotropic_rank-one.pdf), [TeX](Isotropic_rank-one.tex) | [PDF](Isotropic_rank-one_formal_verification.pdf), [TeX](Isotropic_rank-one_formal_verification.tex) | [`lean/`](lean), library `Paper1` | [`Statements.lean`](lean/Paper1/Statements.lean) |
 
-The paper is available on the CVGMT preprint server and is not included here.
-Its results and sections are cited with the numbers of the version dated
-18 December 2026.
+Results, sections and equations are cited with the numbers of this version.
 
 ## What is formalized
 
@@ -123,6 +122,8 @@ dependency. The library has 69 Lean files and 4,827 lines; the four probes in
 ## Folder layout
 
 ```text
+Isotropic_rank-one.pdf                       the paper
+Isotropic_rank-one.tex
 Isotropic_rank-one_formal_verification.pdf   report on the formalization
 Isotropic_rank-one_formal_verification.tex
 lean/                                        Lake package, library Paper1

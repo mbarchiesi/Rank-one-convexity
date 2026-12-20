@@ -1,8 +1,8 @@
 # Rank-one convexity: Lean formalizations
 
 Lean 4 / Mathlib formalizations of papers on rank-one convexity. Each paper has
-its own folder, with a report on what the Lean development verifies and a
-self-contained Lake package.
+its own folder, with the paper (PDF and TeX source), a report on what the Lean
+development verifies and a self-contained Lake package.
 
 | Folder | Paper | What Lean proves | Lean package |
 |---|---|---|---|
@@ -10,8 +10,8 @@ self-contained Lake package.
 
 The formalization of a second paper will be added in a folder of its own.
 
-The papers are on the CVGMT preprint server and are not included here. The
-README of each folder says what is formalized, which hypotheses are assumed,
+The papers are also on the CVGMT preprint server. The README of each folder
+says what is formalized, which hypotheses are assumed,
 how to check the formalization and how AI was used.
 
 ## Checking the formalizations
