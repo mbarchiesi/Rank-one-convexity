@@ -1,0 +1,10 @@
+69 project modules, 457 entries checked against the axiom allowlist
+Paper1.super_nec    DiskQC=false    diskRadius_qc=false
+Paper1.super_suff    DiskQC=false    diskRadius_qc=false
+Paper1.quadratic    DiskQC=false    diskRadius_qc=false
+Paper1.sub_nec    DiskQC=false    diskRadius_qc=false
+Paper1.sub_suff    DiskQC=false    diskRadius_qc=false
+Paper1.classification    DiskQC=false    diskRadius_qc=false
+Paper1.converse    DiskQC=false    diskRadius_qc=false
+Paper1.forward    DiskQC=true    diskRadius_qc=true
+Paper1.main_goal    DiskQC=true    diskRadius_qc=true

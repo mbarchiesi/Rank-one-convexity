@@ -1,0 +1,85 @@
+# Kernel replay of the compiled Paper1 modules with leanchecker (Lean's own kernel).
+#
+# Command, from the repository root after `lake build`:
+#   LEAN_NUM_THREADS=1 lake env leanchecker --verbose Paper1
+# Run:         2026-12-19, 08:18:31 to 08:20:25 EET (114 s), on the build of this commit
+# Toolchain:   Lean 4.37.0-rc1, commit 0b77e12952ad39077d80d8bd6b66d601f225c321
+# Mathlib:     v4.37.0-rc1, revision 31ce06eaadf4a200c0e1407c5f10953cf606b8f8
+# Exit status: 0, with empty standard error
+# Modules:     69 (the 68 files of Paper1/ and the root module Paper1, which declares no constants)
+#
+# For each module the checker replays that module's own constants in an environment built
+# from its imports. Imported constants, Mathlib included, are loaded and not rechecked.
+# LEAN_NUM_THREADS=1 replays the modules one after another (peak memory about 0.3 GB).
+# Without it the modules are replayed in parallel; on an 8-core machine that run exceeded 26 GB.
+#
+# Standard output of the run:
+replaying Paper1.RayComparison
+replaying Paper1.FixedPlane
+replaying Paper1.GlueAlgebra
+replaying Paper1.Moduli
+replaying Paper1.Cell
+replaying Paper1.PolyLimit
+replaying Paper1.GlueKernel
+replaying Paper1.Tilt
+replaying Paper1.TruncateKernel
+replaying Paper1.Interior
+replaying Paper1.GlueDefs
+replaying Paper1.Perturb
+replaying Paper1.DenseQC
+replaying Paper1.Profile
+replaying Paper1.Subgradient
+replaying Paper1.Wave
+replaying Paper1.PowerQC
+replaying Paper1.Blocks
+replaying Paper1.Comparison
+replaying Paper1.RayError
+replaying Paper1.RadialMinimum
+replaying Paper1.LocalComparison
+replaying Paper1.BeyondRoot
+replaying Paper1.TwoForms
+replaying Paper1.Stationary
+replaying Paper1.Shear
+replaying Paper1.SecondTangent
+replaying Paper1.Opposite
+replaying Paper1.ContactDefs
+replaying Paper1.Statements
+replaying Paper1.AffineQC
+replaying Paper1.MiddleComparison
+replaying Paper1.ContactTransfer
+replaying Paper1.Radial
+replaying Paper1.Super
+replaying Paper1.GlueQC
+replaying Paper1.Rotation
+replaying Paper1.Line
+replaying Paper1.Forward
+replaying Paper1.Tangent
+replaying Paper1.Core
+replaying Paper1.WeakBE
+replaying Paper1.ConeContact
+replaying Paper1.DiskShape
+replaying Paper1.Column
+replaying Paper1.LocalGrowth
+replaying Paper1.PowerShape
+replaying Paper1.LeftComparison
+replaying Paper1.Converse
+replaying Paper1.SupportDefs
+replaying Paper1.LiftPlane
+replaying Paper1.Quadratic
+replaying Paper1.Roots
+replaying Paper1.DenseSupport
+replaying Paper1.QcIntegral
+replaying Paper1.SpectralPath
+replaying Paper1.TestCalculus
+replaying Paper1.Contact
+replaying Paper1.Endpoint
+replaying Paper1.KernelIntegral
+replaying Paper1.ComparisonSetup
+replaying Paper1.TangentPath
+replaying Paper1.QCOperations
+replaying Paper1.RayShape
+replaying Paper1.DualSlope
+replaying Paper1.Main
+replaying Paper1.FrobPower
+replaying Paper1.Envelope
+replaying Paper1

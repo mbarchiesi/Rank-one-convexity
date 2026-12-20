@@ -1,0 +1,21 @@
+name = "Paper1"
+version = "0.1.0"
+# Keep the reviewed Lean files in legacy import mode alongside modular Mathlib.
+allowNonModules = true
+keywords = ["math"]
+defaultTargets = ["Paper1"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+autoImplicit = false # an unbound name in a statement is an error, as in Mathlib
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc1"
+
+[[lean_lib]]
+name = "Paper1"

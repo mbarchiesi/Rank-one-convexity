@@ -1,0 +1,27 @@
+main_goal : MainGoal
+def Paper1.MainGoal : Prop :=
+Target12 ∧ TargetQCtoROC ∧ (DiskQC → TargetROCtoQC)
+'Paper1.main_goal' depends on axioms: [propext, Classical.choice, Quot.sound]
+classification : Target12
+'Paper1.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+converse : TargetQCtoROC
+'Paper1.converse' depends on axioms: [propext, Classical.choice, Quot.sound]
+forward : DiskQC → TargetROCtoQC
+'Paper1.forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+super_nec : TargetSuperNec
+'Paper1.super_nec' depends on axioms: [propext, Classical.choice, Quot.sound]
+super_suff : TargetSuperSuff
+'Paper1.super_suff' depends on axioms: [propext, Classical.choice, Quot.sound]
+quadratic : TargetQuadratic
+'Paper1.quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+sub_nec : TargetSubNec
+'Paper1.sub_nec' depends on axioms: [propext, Classical.choice, Quot.sound]
+sub_suff : TargetSubSuff
+'Paper1.sub_suff' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Paper1.DiskQC : Prop :=
+MorreyQC disk
+def Paper1.MorreyQC : (Mat → ℝ) → Prop :=
+fun F =>
+  ∀ (A : Mat) (φ : Plane → Plane),
+    ContDiff ℝ (↑⊤) φ →
+      (∀ (i : Fin 2), Function.Periodic φ (Pi.single i 1)) → F A ≤ ∫ (x : Plane) in Set.Icc 0 1, F (A + jac φ x)

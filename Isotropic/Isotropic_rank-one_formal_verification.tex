@@ -1,0 +1,1090 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[colorlinks=true]{hyperref}
+\definecolor{navy}{RGB}{20,56,82}
+\definecolor{deepteal}{RGB}{0,96,98}
+\definecolor{okgreen}{RGB}{0,110,50}
+\definecolor{partamber}{RGB}{170,100,0}
+\definecolor{nored}{RGB}{170,20,20}
+\hypersetup{
+  pdftitle={Lean formalisation of Quasiconvexity and polyconvexity of homogeneous isotropic integrands in the plane},
+  pdfsubject={Guide to the Lean 4 formalisation, 19 December 2026},
+  pdfkeywords={Rank-one convexity, quasiconvexity, polyconvexity, isotropic integrands, Lean 4},
+  linkcolor=deepteal,urlcolor=deepteal,bookmarksopen=true,bookmarksopenlevel=1,
+  pdfdisplaydoctitle=true}
+\def\UrlBreaks{\do\_\do\.\do\/}
+\newcommand{\lean}{\path}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\M}{\mathbb R^{2\times2}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\per}{\mathrm{per}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\ROC}{\mathrm{ROC}}
+\newcommand{\QC}{\mathrm{QC}}
+\newcommand{\PC}{\mathrm{PC}}
+\newcommand{\proved}{\textcolor{okgreen}{\textbf{proved}}}
+\newcommand{\rel}[1]{\textcolor{partamber}{\textbf{relative to #1}}}
+\newcommand{\inpart}{\textcolor{partamber}{\textbf{in part}}}
+\newcommand{\missing}{\textcolor{nored}{\textbf{not formalised}}}
+\newcommand{\usesHone}{\hyperref[sec:assumed]{\textbf{\textcolor{partamber}{H1}}}}
+\newcommand{\route}[2]{\hyperref[#1]{#2} & \pageref{#1}\\[3pt]}
+\newcommand{\topic}[1]{\par\textbf{\textcolor{navy}{#1}}\enspace}
+\newcommand{\entry}[1]{{\small\lean{#1}}}
+\newcommand{\hrow}[3]{\textbf{\textcolor{navy}{#1}} & \textbf{#2} #3}
+\newcommand{\seeproof}[1]{\newline\hyperref[#1]{p.~\pageref*{#1}}}
+\newcommand{\proofpage}[2]{\clearpage\phantomsection\label{#1}\pdfbookmark[2]{#2}{#1}\subsection*{#2}}
+\renewcommand{\thesection}{\Roman{section}}
+\newcommand{\comparison}[3]{\par\smallskip\textbf{\textcolor{navy}{#1}}\par
+  \nopagebreak\noindent{\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.415\linewidth}@{\hspace{.045\linewidth}}>{\raggedright\arraybackslash}p{.54\linewidth}@{}}
+  \toprule
+  \textit{Paper} & \textit{Lean formalisation}\\[2pt]
+  #2 & #3\\
+  \bottomrule
+  \end{tabular}}\par}
+\emergencystretch=3em
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist{itemsep=2pt,topsep=3pt}
+\raggedbottom
+\begin{document}
+\pdfbookmark[1]{Guide to the formalisation}{guide}
+
+{\large\sffamily\bfseries\color{deepteal} LEAN 4 \quad / \quad FORMALISATION REPORT\par}
+\vspace{7pt}
+{\LARGE\bfseries\color{navy}Quasiconvexity and polyconvexity of\\[3pt]
+homogeneous isotropic integrands in the plane\par}
+\vspace{3pt}
+{\large Paper by M.~Barchiesi and C.~Mantegazza\par}
+{\small Lean formalisation by \mbox{GPT-6.3 Astra} with \mbox{GPT-6.2 Sol}\par}
+{\small Manuscript of 18 December 2026 \quad$\cdot$\quad Report of 19 December 2026\par}
+\medskip
+{\color{navy}\hrule height 0.8pt}
+\medskip
+
+Can convexity along rank-one lines control the energy of every periodic
+gradient perturbation? For homogeneous isotropic integrands in the plane,
+Theorem~1.1 gives an affirmative answer. Theorem~1.2 asks when one can go
+further and write the energy as a convex function of the matrix and its
+determinant. The answer changes at degree two.
+
+\topic{What Lean proves.}
+The package splits the two theorems into \textbf{seven conclusions}.
+Six have no external mathematical premise. They comprise the
+whole polyconvexity classification and the implication from
+quasiconvexity to rank-one convexity. A separate corollary covers
+the positive part of the integrand in degrees at least two.
+
+\topic{What remains conditional.}
+The direction from rank-one convexity to quasiconvexity (\lean{forward}) uses
+the disk inequality of Agazzi and coauthors (\usesHone). Appendix~A of the paper
+gives a proof. The Lean theorem takes it as an explicit hypothesis.
+
+\topic{Where to find the statements.}
+The definitions and the seven propositions occupy the 98 lines of
+\lean{Paper1/Statements.lean}, which imports only Mathlib. A single
+proposition combines the seven conclusions, and
+\mbox{\lean{Paper1.main_goal}} proves it. Lean's kernel checks every proof. To
+compare what is proved with the statements of the paper, that file
+suffices.
+
+\topic{How to check it.}
+\hyperref[sec:build]{Section~\ref*{sec:build}} describes the 69 files,
+gives the commands that rebuild the library and lists the three axioms
+on which \lean{Paper1.main_goal} depends.
+
+\medskip
+{\large\bfseries\color{navy}Reading guide\par}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}r@{}}
+\toprule
+Topic & Page\\
+\midrule
+\route{sec:notation}{The integrand, its profile and the three convexity conditions}
+\route{sec:key}{Auxiliary results and their status}
+\route{sec:assumed}{The disk inequality and the single implication that uses it}
+\route{sec:statements}{All seven statements and their Lean names}
+\route{sec:differences}{Where the proofs differ from the paper}
+\route{sec:coverage}{Proof guide for Theorems 1.1 and 1.2}
+\route{sec:conventions}{Conventions, scope and omissions}
+\route{sec:correspondence}{The source of the disk inequality and how Lean states it}
+\route{sec:build}{Files, checks and commands}
+\bottomrule
+\end{tabular*}
+
+\clearpage
+\section{The mathematical setting}\label{sec:notation}
+
+Roman numerals label sections of this report. Arabic theorem, section and
+equation numbers refer to the paper. The definitions and
+target propositions are in \lean{Paper1/Statements.lean}.
+
+\subsection*{Rotations and homogeneity}
+
+Write $M=\M$. Fix $p>1$ and a continuous $F\colon M\to\R$ satisfying
+\[
+  F(UAV)=F(A),\qquad F(\rho A)=\rho^p F(A)
+  \quad(U,V\in\SO(2),\ \rho>0).
+\]
+These are \texttt{Isotropic F} and \texttt{Homogeneous p F}. The two rotations
+are independent. A reflection can change the value of $F$. Positive
+homogeneity forces $F(0)=0$.
+
+For $A=\left(\begin{smallmatrix}a&b\\ c&d\end{smallmatrix}\right)$ put
+\[
+ s=\tfrac12\sqrt{(a+d)^2+(c-b)^2},\qquad
+ t=\tfrac12\sqrt{(a-d)^2+(c+b)^2},\qquad
+ u=s+t,\quad v=s-t .
+\]
+Then $|v|\le u$ and $uv=\det A$. Proper rotations take $A$ to
+$\diag(u,v)$. Thus $u$ is the larger singular value, and the sign of
+the smaller one is retained in $v$. Define
+\[
+ g(w)=F(\diag(1,w)),\qquad f(u,v)=u^pg(v/u).
+\]
+For $u>0$ the matrix energy equals $f(u,v)$. Set $f(0,0)=0$. The
+extended profile $g$ is defined for all real $w$, even though only its
+values on $[-1,1]$ enter this representation.
+
+\subsection*{Three notions of convexity}
+
+\topic{Rank-one convexity (ROC).}
+For every $A,H\in M$ with $\det H=0$, the map
+$x\mapsto F(A+xH)$ is convex on $\R$. In dimension two this includes
+all rank-one directions and the harmless constant case $H=0$.
+
+\topic{Quasiconvexity (QC).}
+Let $Q=[0,1]^2$. For every $A\in M$ and every smooth
+$\varphi\colon\R^2\to\R^2$ of period one in each coordinate, require
+\[
+  F(A)\le \int_Q F(A+D\varphi(x))\dd x .
+\]
+This is (1.2) in the paper. The integral uses Lebesgue measure and
+$|Q|=1$. The row index in $D\varphi$ selects the output component.
+
+\topic{Polyconvexity (PC).}
+There exists a finite convex $G\colon M\times\R\to\R$ such that
+$G(A,\det A)=F(A)$ for every matrix. One function must represent all
+matrices. There is no uniqueness requirement.
+
+\topic{Lean names.}
+The three predicates are \lean{RankOneConvex}, \lean{MorreyQC} and
+\lean{Polyconvex}. Unless otherwise specified, declarations in this report
+belong to the namespace \lean{Paper1}.
+
+\clearpage
+\section{Auxiliary results and their status}\label{sec:key}
+
+H1--H9 are labels for this guide. H1 is the only external mathematical
+premise. Rows H2--H9 group the lemmas by their role in the proof. Page
+references lead to the relevant arguments. The precise hypotheses on $F$
+are given on p.~\pageref{sec:notation}.
+
+\begingroup\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}p{.055\linewidth}>{\raggedright\arraybackslash}p{.717\linewidth}@{\hspace{.022\linewidth}}>{\raggedright\arraybackslash}p{.163\linewidth}@{}}
+\toprule
+& Mathematical content and selected Lean declarations & Status\\
+\midrule
+\hrow{H1}{Disk inequality.}{The function $L$ equal to $\det A$ for $u\le1$
+and to $2s-1$ for $u>1$ satisfies the periodic quasiconvexity inequality at
+every matrix.\newline\entry{DiskQC}}
+& \textcolor{partamber}{\textbf{assumed}}\seeproof{sec:assumed}\\\addlinespace[8pt]
+\hrow{H2}{One-column test.}{Smooth periodic waves give midpoint convexity
+in a single column. Right rotation and continuity give convexity in all
+rank-one directions for a continuous isotropic integrand satisfying QC.
+\newline\entry{smooth_wave}, \entry{qc_midpoint}, \entry{qc_implies_roc}}
+& \proved\seeproof{sec:coverage}\\\addlinespace[8pt]
+\hrow{H3}{Signed profile.}{Proper rotations give $\diag(u,v)$, with $uv=\det A$.
+Rank-one convexity gives a convex profile and monotonicity in $u$ at fixed
+determinant on the admissible cone.
+\newline\entry{signed_rotation}, \entry{profile_rep}, \entry{shear_monotone}}
+& \proved\seeproof{sec:degree}\\\addlinespace[8pt]
+\hrow{H4}{Strict perturbation.}{Adding $\varepsilon\|A\|_{\rm F}^p$
+preserves the symmetries and gives strict rank-one convexity and a strict
+slope inequality. The perturbations converge locally uniformly.
+\newline\entry{perturb_regular}, \entry{perturb_converges}}
+& \proved\seeproof{sec:regular}\\\addlinespace[8pt]
+\hrow{H5}{Second supporting line.}{A failed tangent test yields a second
+line through a prescribed point. The proof differentiates the minimum
+value with respect to the slope.
+\newline\entry{tilt_derivative}, \entry{Tilted.second_tangent}}
+& \proved\seeproof{sec:roots}\\\addlinespace[8pt]
+\hrow{H6}{Comparison up to the second root.}{Under the strict contact
+hypotheses, the plane stays below the continued profile up to $R$.
+At $u=R$ the gap between ray and plane is positive and independent of $v$.
+\newline\entry{local_gain}, \entry{comparison_under_contacts}}
+& \proved\seeproof{sec:minimum}\\\addlinespace[8pt]
+\hrow{H7}{Convex representatives.}{For $p>2$ and $F\ge0$, planes at
+interior contacts of the perturbations yield finite convex representatives.
+A pointwise limit removes the perturbation.
+\newline\entry{lift_plane_contact}, \entry{poly_dense}, \entry{poly_limit}}
+& \proved\seeproof{sec:planes}\\\addlinespace[8pt]
+\hrow{H8}{Quasiconvex supports.}{Adding a positive superposition of disk excesses to a plane gives a joined support. Shrinking the inner radius gives
+a homogeneous ray.
+\newline\entry{glue_qc}, \entry{ray_cqc}, \entry{affine_of_rays}}
+& \rel{H1}\seeproof{sec:glue}\\\addlinespace[8pt]
+\hrow{H9}{Closure for periodic tests.}{Continuous quasiconvex minorants
+touching on a dense set suffice for QC. Locally uniform limits of
+continuous quasiconvex integrands satisfy QC.
+\newline\entry{qc_dense}, \entry{qc_limit}}
+& \proved\seeproof{sec:limits}\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\clearpage
+\section{Where the disk inequality enters}\label{sec:assumed}
+
+Theorem~A.1 is the external hypothesis of the formalisation.
+For $s,t,u,v$ as on p.~\pageref{sec:notation}, define the
+Burkholder--\v Sver\'ak integrand
+\[
+ L(A)=
+ \begin{cases}
+  \det A,&u\le1,\\
+  2s-1,&u>1.
+ \end{cases}
+\]
+The two formulae agree on $u=1$, since $uv=v=2s-1$ there.
+The premise \usesHone{} is the single assertion
+\[
+  L(A)\le \int_Q L(A+D\varphi(x))\dd x
+  \quad\text{for every }A\in M\text{ and every smooth periodic }\varphi .
+\]
+The corresponding line in \lean{Paper1/Statements.lean} is
+\begin{verbatim}
+def DiskQC : Prop := MorreyQC disk
+\end{verbatim}
+The source and its conventions are compared on p.~\pageref{sec:correspondence}.
+
+\subsection*{From one integrand to a family}
+
+For $r>0$ the two functions in (4.1) are
+\[
+ L_r(A)=r^2L(A/r),\qquad D_r(A)=L_r(A)-\det A=(u-r)_+(r-v).
+\]
+Here $x_+=\max(x,0)$. Rescaling the test proves QC for $L_r$.
+For any fixed $A$ and $\varphi$, choose $r$ larger than $u$ on the compact
+set consisting of $A$ and all $A+D\varphi(x)$ with $x\in Q$. The
+inequality for $L_r$ is then the inequality for the determinant. Reflect
+the output of the test and the base matrix to obtain the opposite inequality.
+Consequently
+\[
+ \int_Q\det(A+D\varphi(x))\dd x=\det A .
+\]
+This is \lean{determinant_mean}. Subtraction gives \lean{diskExcess_qc}.
+The factor $r-v$ may be negative. The nonnegative quantities in the
+superposition argument are the weights multiplying $D_r$.
+
+\subsection*{The case of degree two}
+
+As $r\downarrow0$, $L_r/r$ converges uniformly to $2s$ by
+\lean{diskRadius_error}. Reflection gives the corresponding inequality
+for $2t$. Adding the two inequalities and applying scalar Jensen on $Q$
+gives quasiconvexity of $u^p$ for $p>1$ (\lean{power_qc}).
+
+This proof uses H1 also for $p=2$. In the paper, polyconvexity already
+gives quasiconvexity in that case. The Lean proof of \lean{forward} treats
+all $p>1$ together and uses H1 for the determinant identity and the power
+term. The separate theorem \lean{quadratic} proves \emph{polyconvexity}
+at $p=2$ without H1.
+
+\clearpage
+\section{The seven formal statements}\label{sec:statements}
+
+Every row quantifies over real $p>1$ and continuous
+$F\colon M\to\R$ satisfying the two symmetries on p.~\pageref{sec:notation}.
+In the last five rows $F$ is also rank-one convex. The final column
+lists additional results assumed from the literature. The upper name in
+each row is the proposition and the lower name is its proof.
+
+\begingroup\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.285\linewidth}>{\raggedright\arraybackslash}p{.535\linewidth}>{\raggedright\arraybackslash}p{.113\linewidth}@{}}
+\toprule
+Statement and proof & Content & Premise\\
+\midrule
+\lean{TargetQCtoROC}\newline\lean{converse} &
+\textbf{Theorem 1.1.} Quasiconvexity implies rank-one convexity. & none\\\addlinespace[7pt]
+\lean{TargetROCtoQC}\newline\lean{forward} &
+\textbf{Theorem 1.1.} Rank-one convexity implies quasiconvexity, with no restriction on the sign of $F$. & \usesHone\\\addlinespace[7pt]
+\lean{TargetSuperNec}\newline\lean{super_nec} &
+\textbf{Theorem 1.2(i).} If $p>2$ and $F$ is polyconvex,
+then $F(A)\ge0$ for every $A$. & none\\\addlinespace[7pt]
+\lean{TargetSuperSuff}\newline\lean{super_suff} &
+\textbf{Theorem 1.2(i).} If $p>2$ and $F(A)\ge0$ for every $A$,
+then $F$ is polyconvex. & none\\\addlinespace[7pt]
+\lean{TargetQuadratic}\newline\lean{quadratic} &
+\textbf{Theorem 1.2(ii).} If $p=2$, then $F$ is polyconvex, including
+when $F$ takes negative values. & none\\\addlinespace[7pt]
+\lean{TargetSubNec}\newline\lean{sub_nec} &
+\textbf{Theorem 1.2(iii).} If $1<p<2$ and $F$ is polyconvex, then
+$F$ is convex on $M$. & none\\\addlinespace[7pt]
+\lean{TargetSubSuff}\newline\lean{sub_suff} &
+\textbf{Theorem 1.2(iii).} If $1<p<2$ and $F$ is convex, then
+$F$ is polyconvex. & none\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\subsection*{How the seven statements fit together}
+
+The conjunction \lean{Target12} contains the last five rows, in the order
+shown. The proof \lean{classification} supplies its five components.
+The full proposition \lean{MainGoal} has the logical form
+\[
+ \underbrace{\texttt{Target12}}_{\text{Theorem 1.2}}\ \land\
+ \underbrace{\texttt{TargetQCtoROC}}_{\text{Theorem 1.1}}\ \land\
+ \underbrace{(\texttt{DiskQC}\to\texttt{TargetROCtoQC})}_{\text{Theorem 1.1 under H1}} .
+\]
+In particular, the first two conjuncts can be projected without supplying
+a proof of the disk inequality.
+
+\topic{A second way to read the statements.}
+In \lean{reports/Corollaries.lean}, the declarations \lean{Audit.theorem11}
+and \lean{Audit.theorem12} put the arrows back into the equivalences
+used in the introduction. The same file proves the consequence for
+$F_+=\max(F,0)$ and compares the two integral formulations of H1.
+These four additional checks are outside the import tree of \lean{main_goal}.
+
+\clearpage
+\section{Where the proofs differ from the paper}\label{sec:differences}
+
+Some Lean proofs reach the same conclusion by a different route.
+Other arguments use a weaker version of an intermediate result. The
+\hyperref[sec:coverage]{proof guide} gives the individual Lean declarations.
+
+\comparison{Section 2. From quasiconvexity to rank-one convexity}
+{Approximate a periodic sawtooth and then approximate arbitrary directions
+by lattice directions. This argument also applies without isotropy.}
+{Right rotation reduces every singular direction to one column.
+An explicit family of smooth waves gives the midpoint inequality.
+Continuity gives convexity on the entire line.}
+
+\comparison{Lemmas 2.1 and 2.2. Strictness and the local test}
+{Smooth the homogeneous integrand and use strict ellipticity and
+a determinant correction to the Hessian.}
+{Add a small power of the Frobenius norm. Corners of the profile may
+remain. A differentiable lower bound along a symmetric rank-one
+segment and a scalar tangent estimate prove the local comparison.}
+
+\comparison{Theorem 1.2(ii). The quadratic representative}
+{Formula (3.10) takes a supremum over all interior points and their
+supporting slopes. The limiting argument includes both endpoints.}
+{Evaluate a single perspective at the maximum of the squared
+operator norm and the absolute determinant coordinate. Monotonicity
+at fixed determinant makes the composition convex.}
+
+\comparison{Proposition 3.1. The superquadratic supporting plane}
+{Project a prescribed coefficient onto the admissible interval.
+Lemma 3.2 constructs a convex extension when the projection moves it.}
+{Choose a supporting slope at each interior contact of a strict
+perturbation. When the test fails, use the alternative comparison
+in Remark 5.4. A finite convex envelope and a limit suffice.}
+
+\comparison{Section 4 and Corollary 5.2. The disk superpositions}
+{Use the integral formulae for the homogeneous rays and the
+representation for a plane joined to a shifted ray at $R$.}
+{For each periodic test, a finite upper radius suffices. To recover
+a pure ray, shrink the inner radius to zero and bound the error
+uniformly on the cone.}
+
+\comparison{Theorem 4.4 and Section 5.1. Removing the perturbation}
+{Pass to limiting parameters of exact supports, including contacts
+at the boundary and the origin.}
+{Extend the two convexity conclusions from a dense set first.
+Then take limits of the inequalities or of the lifted representatives.
+Exact supports at every matrix for the original integrand lie outside this formalisation.}
+
+\clearpage
+\section{Proof guide for Theorems 1.1 and 1.2}\label{sec:coverage}
+
+\pdfbookmark[2]{Quasiconvexity implies rank-one convexity}{proof:converse}
+\subsection*{Quasiconvexity implies rank-one convexity}
+
+The implication proved by \lean{qc_implies_roc} uses continuity and
+isotropy. Neither homogeneity nor H1 enters. The proof has three steps.
+
+\topic{1. Rotate the direction.}
+Suppose $\det H=0$. Choose a proper rotation $V$ whose second column
+belongs to the kernel of $H$. Then
+\[
+  HV=a\otimes e_1
+\]
+for a vector $a\in\R^2$. The case $H=0$ is allowed.
+The construction is \lean{rotate_column} in \lean{Column.lean}.
+Right invariance lets us transfer a midpoint inequality for $AV$ and
+$HV$ back to $A$ and $H$. No change of period lattice is needed.
+
+\topic{2. Test in one column.}
+For a smooth function $\psi$ of period one take
+$\varphi(x)=a\psi(x_1)$. The Jacobian has first column
+$a\psi'(x_1)$ and zero second column. Applying (1.2) and integrating
+out the second variable gives, with $B=a\otimes e_1$,
+\[
+ F(A)\le\int_0^1 F(A+\psi'(t)B)\dd t .
+\]
+This is \lean{qc_column}. To generate two slopes,
+\lean{smooth_wave} in \lean{Wave.lean} uses
+\[
+ \psi_n(t)=\frac{1}{2\pi}\arccos\!
+ \left(\frac{\cos(2\pi t)}{1+1/(n+1)}\right),\qquad n=0,1,\ldots .
+\]
+The argument of the inverse cosine stays in $(-1,1)$. The derivatives
+have absolute value at most one and converge to $1$ on $(0,1/2)$ and
+to $-1$ on $(1/2,1)$. Continuity bounds the energy on the compact
+segment. Dominated convergence on the two open intervals gives their
+two contributions, each with weight $1/2$ (\lean{wave_limit}).
+
+\topic{3. Recover the whole line.}
+After the rotation, \lean{qc_midpoint} gives
+\[
+ F(A)\le \tfrac12 F(A+H)+\tfrac12 F(A-H).
+\]
+For any two parameters $x,y$, substitute the base point
+$A+\frac{x+y}{2}H$ and direction $\frac{x-y}{2}H$. This is precisely
+midpoint convexity of $t\mapsto F(A+tH)$. The lemma
+\lean{line_convex_of_midpoint} upgrades it to convexity by continuity.
+The wrapper \lean{converse} restores the common hypotheses of Theorem~1.1.
+
+\medskip
+{\large\bfseries\color{navy}The remaining steps\par}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}r@{}}
+\toprule
+\route{sec:degree}{Growth and the quadratic representative}
+\route{sec:regular}{Perturbation and the slope inequality}
+\route{sec:roots}{Two supporting lines and the roots of $H$}
+\route{sec:minimum}{The comparison up to the second root}
+\route{sec:planes}{Theorem 1.2(i) and the nonnegativity condition}
+\route{sec:glue}{Theorem 1.1 and the disk superposition}
+\route{sec:limits}{Dense contacts, limits and the positive part}
+\bottomrule
+\end{tabular*}
+
+\begingroup
+\linespread{1.15}\selectfont
+\setlength{\parskip}{9pt}
+\proofpage{sec:degree}{Growth and the quadratic case}
+
+\topic{The growth test.}
+Suppose $G$ is a finite convex representative. The proof in
+\lean{Core.lean} takes affine minorants of $G$ attaining any
+prescribed strictly lower height at a chosen point. Write one of
+them as $L(A)+\lambda d+c$. Evaluating on the determinant graph at
+$\rho A$ gives
+\[
+ \rho L(A)+\rho^2\lambda\det A+c\le \rho^p F(A)\qquad(\rho>0).
+\]
+For $p>2$, division by $\rho^p$ and passage to infinity give
+$0\le F(A)$ (\lean{super_nonneg}). For $p<2$, division by $\rho^2$
+gives $\lambda\det A\le0$ for every $A$. Both signs of the determinant
+occur, so every minorant has $\lambda=0$.
+
+Approximating $G(A,d)$ from below by these minorants proves that it is
+independent of $d$. Hence $F$ is convex. Conversely, if $F$ is convex,
+$G(A,d)=F(A)$ works. This proves \lean{sub_poly_iff}. The growth
+arguments require neither isotropy nor rank-one convexity.
+
+\topic{Fixed determinant.}
+For the rest of the proof assume rank-one convexity. The profile $g$
+is convex on $\R$ by restriction to the line $\diag(1,w)$. The
+factorisation $F(A)=u^pg(v/u)$ follows from \lean{signed_rotation}
+and \lean{profile_rep}. Both $s$ and $t$ are convex as Euclidean
+lengths of linear images, so $u^2$ is convex.
+
+For $d$ fixed, start with the diagonal matrix with entries
+$\sqrt{|d|}$ and $\operatorname{sgn}(d)\sqrt{|d|}$. Vary the upper
+off-diagonal entry. The determinant stays $d$ and the energy is even
+and convex in this entry. The shear height
+\[
+  \sqrt{x}-\frac{|d|}{\sqrt{x}}\qquad(x=u^2\ge |d|),
+\]
+taken to be zero at $x=d=0$, is nondecreasing. Thus \lean{shear_monotone} proves
+that $f(\sqrt{x},d/\sqrt{x})$ is nondecreasing in $x$ on that interval.
+
+\topic{A single representative for $p=2$.}
+Put $P(x,d)=xg(d/x)$ on $x\ge |d|$, setting $P(0,0)=0$. Convexity
+of $g$ gives the perspective inequality for $P$. The preceding
+monotonicity applies to $P$ because $p=2$. Set
+\[
+ X(A,d)=\max\{u(A)^2,|d|\},\qquad G(A,d)=P(X(A,d),d).
+\]
+Convexity of $X$, monotonicity of $P$ in its first argument and then
+convexity of $P$ give the convexity of $G$. On the graph $|d|\le u^2$,
+so $G(A,\det A)=F(A)$. The general criterion is
+\lean{poly_of_perspective}. The theorem \lean{quadratic} supplies its
+hypotheses, including the vertex case.
+
+\proofpage{sec:regular}{Strict perturbations and supporting slopes}
+
+The two remaining proofs need lower bounds that agree with the energy at
+a chosen matrix. The central difficulty is to find such bounds at interior
+ratios when a supporting line of the profile gives the wrong sign. The
+first step makes the comparison strict while allowing the profile to have
+corners.
+
+\topic{A slope inequality.}
+For $|w|<1$ let $q$ satisfy
+\[
+  g(w)+(y-w)q\le g(y)\qquad(-1\le y\le1).
+\]
+This is \lean{SupportsAt}. The lemma \lean{weakBE} gives the
+Baker--Ericksen inequality $p g(w)-2wq\ge0$ for every such $q$.
+Indeed, for $x<1$ sufficiently close to one, $|w|<x^2$. The support
+inequality and monotonicity at fixed determinant give
+\[
+ x^p\bigl[g(w)+(w/x^2-w)q\bigr]\le x^pg(w/x^2)\le g(w).
+\]
+The outer terms agree at $x=1$. The left derivative of the first
+expression there is $p g(w)-2wq$. This argument differentiates only
+the explicit lower bound.
+
+\topic{The strict inequality.}
+Set $F_\varepsilon(A)=F(A)+\varepsilon\|A\|_{\rm F}^p$ for
+$\varepsilon>0$. The added term preserves both symmetries and gives
+strict convexity along every nonconstant rank-one line. Its profile,
+apart from the factor $\varepsilon$, is $h(w)=(1+w^2)^{p/2}$.
+For a supporting slope $q_\varepsilon$ of $g+\varepsilon h$,
+\lean{support_sub_smooth} recovers the slope
+$q_\varepsilon-\varepsilon h'(w)$ of $g$ by comparing secants.
+The extra contribution is
+\[
+ \varepsilon\bigl(p h(w)-2wh'(w)\bigr)
+ =p\varepsilon(1+w^2)^{p/2-1}(1-w^2)>0 .
+\]
+The strict properties are collected in \lean{Regular} by
+\lean{perturb_regular}. In particular the perturbed profile is strictly
+convex on $[-1,1]$.
+
+\topic{A supporting line at the endpoint.}
+Take a global supporting slope $d$ at $1$ of the extended convex
+profile. Interchanging the diagonal entries by rotations and using
+homogeneity gives the reciprocal relation $g(x)=x^pg(1/x)$ for $x>0$.
+The transformed lower bound touches at $1$ with slope $pg(1)-d$.
+Convexity gives a supporting line on $y\le1$.
+Averaging the two slopes gives support on $[-1,1]$ with $e=pg(1)/2$.
+The conclusion of \lean{endpoint_support} is the supporting inequality
+at $1$. Differentiability of $g$ there is unnecessary.
+
+\proofpage{sec:roots}{Two supporting lines and two radii}
+
+Until we take limits, $F,g$ denote a strict perturbation and its profile. Fix $|z|<1$ and choose a supporting slope $q$ at $z$.
+Put $C=g(z)-qz$ and $\kappa=(p-2)/p$.
+
+\topic{The first test.}
+If the line $C+qy$ is nonnegative at both $\kappa$ and $-\kappa$, then
+\[
+ |(p-2)q|\le pC,\qquad
+ T(u,v)=u^p(C+qv/u)\le f(u,v),\qquad T(1,z)=g(z).
+\]
+Otherwise reflect the output if needed so that $C+\kappa q<0$.
+The reflection interchanges $s$ and $t$ and replaces $z$ by $-z$.
+The lemma \lean{Regular.choose} records the alternatives for $F$ or its
+reflection.
+
+\topic{The second line.}
+Consider the minimum and its unique minimiser
+\[
+ \gamma(d)=\min_{-1\le y\le1}\{g(y)-dy\},\qquad
+ w(d)=\operatorname*{arg\,min}_{-1\le y\le1}\{g(y)-dy\}.
+\]
+Strict convexity and compactness make $w$ continuous and nondecreasing.
+Testing each minimum at the other minimiser bounds both secants and
+gives $\gamma'(d)=-w(d)$, even at a corner of $g$.
+
+Let $E(d)=\gamma(d)+\kappa d$. Then $E(q)<0$. At the endpoint
+slope $e=pg(1)/2$ we have $w(e)=1$, $E(e)=0$ and $E'(e)=\kappa-1<0$.
+Thus $E$ is positive immediately to the left of $e$. A zero $-m$
+between $q$ and this positive region gives a second supporting line
+$m(\kappa-y)$. The lemma \lean{Tilted.second_tangent} yields
+\[
+ q<-m,\qquad z\le z_*:=w(-m)<\kappa,\qquad m(p-2)>0.
+\]
+Indeed, if $-m<d<e$ and $E(d)>0$, then
+$0<E(d)\le(d+m)(\kappa-z_*)$. The strict slope inequality at $z_*$
+gives $m(p-2)(1-z_*)>0$, excluding $p=2$. At a corner $z=z_*$ is possible.
+
+\topic{The comparison plane.}
+Choose
+\[
+ b=\frac{p g(z)-2zq}{1-z}>0,\quad \ell=q-b,\quad
+ a=g(z)-b(1+z)-\ell z .
+\]
+Put $N=a+b(u+v)+\ell uv$ and $B=m u^p(\kappa-v/u)$.
+The identity $B-N=m\kappa u^p-a-bu-H(u)v$ involves
+\[
+ H(u)=b+\ell u+m u^{p-1}.
+\]
+The failed test gives $b+(p-2)q<0$. The function $H$ is strictly
+convex on $[0,\infty)$, with $H(0)=b>0$ and $H(1)=q+m<0$.
+For $p>2$ the positive power term dominates at infinity. For $p<2$
+the inequality forces $\ell>0$, so the linear term dominates.
+Thus \lean{comparison_roots} gives
+$0<r<1<R$ with $H(r)=H(R)=0$ and $H'(R)>0$.
+
+\proofpage{sec:minimum}{The comparison up to the second root}
+
+The key to Proposition~5.1 is a one-variable minimum. For $u>0$ put
+\[
+ Q_u=(b+\ell u)u^{1-p},\qquad
+ K(u)=u^p\gamma(Q_u)-a-bu.
+\]
+Then $K(u)$ is the minimum of $f(u,v)-N(u,v)$ over $|v|\le u$,
+attained at $v=u w(Q_u)$. The identities at the original contact give
+$K(1)=K'(1)=0$. Between the roots, $H<0$ implies $Q_u<-m$. Thus
+$w(Q_u)\le z_*$ and
+\[
+ \gamma(Q_u)+\kappa Q_u\le (Q_u+m)(\kappa-z_*)<0 .
+\]
+
+\topic{Excluding a maximum.}
+At a stationary radius $r<u<R$ let $w=w(Q_u)$. Rescale the radius to one and
+write $\beta=b/u^{p-1}$, $\lambda=\ell u/u^{p-1}$ and $d=\beta+\lambda$.
+The derivative of the minimum and the last strict inequality imply
+\[
+ p g(w)=\beta(1+w)+2\lambda w,\qquad J=\beta+(p-2)d<0 .
+\]
+The local comparison tests $f(x,y)-\beta(x+y)-\lambda xy$ against
+its value at $(1,w)$, with $x$ close to one and $y<1$ in the cone.
+
+\begin{itemize}[leftmargin=1.5em]
+\item If $(x-1)(y-w)>0$, a symmetric rank-one segment connects the
+initial matrix to a matrix with the required signed singular values.
+Trace and determinant vary affinely. Subtracting the plane leaves a
+strictly convex function on the segment. The homogeneous lift of
+the supporting line gives a touching lower bound with zero derivative
+at the starting point (\lean{concordant_gain}).
+\item If $(x-1)(y-w)\le0$, the tangent gap at $y=w$ has vanishing
+first derivative and second derivative $(p-1)(1-w)\beta>0$ at $x=1$.
+The derivative of the coefficient of $y$ is $J<0$. The sign of the
+increments makes the remaining term nonnegative (\lean{opposite_gain}).
+\end{itemize}
+
+At $w=-1$ a strict estimate for nearby radii on the left suffices to
+exclude a maximum. At $u=1$ the original ratio is interior, so the
+minimum is strict on both sides. A counterexample would force an interior
+maximum between it and $1$. Thus \lean{Tilted.compare_between_roots} gives
+$K(u)>0$ on $[r,R]\setminus\{1\}$.
+
+\topic{From the minimum to the plane.}
+Continue $g$ by the second line to the right of $z_*$. Between the
+roots the continued gap there has slope $-H(u)\ge0$ in $v$. At
+either root $B-N$ is constant in $v$ and equals $K(u)$. For $0<u<r$
+the least gap $B-N$ occurs at $v=u$, with radial derivative $-2H(u)<0$.
+Continuity covers zero. Hence $N\le f$ for $|v|\le u\le R$ and
+$B(R,v)-N(R,v)=K(R)>0$ (\lean{comparison_under_contacts}).
+
+\proofpage{sec:planes}{Theorem 1.2(i). Supporting planes for nonnegative energies}
+
+Suppose $p>2$ and $F\ge0$. The perturbation preserves nonnegativity.
+A plane $P=a+hu+kv+\ell uv$ with $|k|\le h$ lifts to the finite
+convex function
+\[
+ (A,d)\longmapsto a+(h+k)s(A)+(h-k)t(A)+\ell d.
+\]
+It agrees with $P$ on the determinant graph. This is the construction
+of \lean{lift_plane_contact}. We need a plane below $f$ that touches
+at $(1,z)$.
+
+\topic{When the first line passes the test.}
+For $|(p-2)q|\le pC$, use
+\[
+ P=-(p-1)C+pCu+(2-p)qv+(p-1)quv.
+\]
+The two linear coefficients satisfy the lifting condition.
+By \lean{fixed_plane_bound}, $P\le\max(T,0)$ with
+$T=u^p(C+qv/u)$. To see why the positive part occurs, put
+$L_0=Cu+qv$ and $S=(p-1)u-(p-2)$. Then
+\[
+ P=S L_0-C(p-1)(u-1)^2,\qquad T=u^{p-1} L_0
+ \quad (u>0).
+\]
+For $L_0\ge0$ use $S\le u^{p-1}$. For $L_0<0\le S$ the plane is
+nonpositive. If both $L_0$ and $S$ are negative, the cone constraint
+gives $(p-2)L_0\ge-2Cu$. The sign follows from the identity
+\[
+ (p-1)\bigl[(p-2)(p-1)(u-1)^2+2uS\bigr]=pS^2+(p-2).
+\]
+At $u=0$ the plane is nonpositive directly. Since $T\le f$ and
+$f\ge0$, this proves the required bound. At the contact $P(1,z)=g(z)$.
+
+\topic{When the first line fails.}
+Use $P=N$ on the entire cone, with $h=k=b$. The comparison already
+covers $u\le R$. For $u\ge R$, the quadratic $n(u)=N(u,\kappa u)$ is
+negative. Indeed $n(1)<0$, $n'(1)=2[b+(p-2)q]/p<0$ and $\ell\kappa<0$.
+Above $v=\kappa u$ the slope $b+\ell u$ is negative. Below this line
+the slope of $N-B$ is $H(u)\ge0$. Hence
+\[
+  N(u,v)\le \max\{B(u,v),0\}\le f(u,v).
+\]
+The lemma \lean{beyond_root} implements this argument from Remark~5.4.
+
+\topic{The role of the sign.}
+A plane suffices in both cases because the energy dominates zero.
+The proof of quasiconvexity has to retain negative values. It therefore
+changes the lower bound at $R$, as explained on the next page.
+
+\proofpage{sec:glue}{Theorem 1.1. Joining the plane to the ray}
+
+The proof of \lean{forward} uses H1 through the family $D_r$ of
+p.~\pageref{sec:assumed}. We explain first the case where the supporting
+line fails the test at $\kappa$. Put $c=K(R)>0$. The function
+\[
+  W(u,v)=
+  \begin{cases}
+    N(u,v),&u\le R,\\
+    B(u,v)-c,&u>R
+  \end{cases}
+\]
+is continuous at $R$, lies below $f$ and agrees with it at $(1,z)$.
+It remains to show that $A\mapsto W(u(A),v(A))$ is quasiconvex.
+
+\topic{A proper integral for each test.}
+Fix $M\ge R$. On $u\le M$, the exact identity used in \lean{glue_qc} is
+\[
+ W=N+H'(R)D_R+
+       m(p-1)(p-2)\int_R^M D_r\,r^{p-3}\dd r .
+\]
+For $u\le R$ both extra terms vanish. For $R<u\le M$ the integral
+stops at $u$ since $D_r=0$ for $r\ge u$. The lemmas
+\lean{kernel_restrict}, \lean{kernel_integral} and \lean{glue_algebra}
+reduce the right side to $B-c$ using $H(R)=0$ and the constant gap at $R$.
+
+The plane $N=a+2bs+\ell\det A$ is quasiconvex by \lean{plane_cqc}.
+The coefficients $H'(R)$ and $m(p-1)(p-2)$ are positive. Lean extends
+the weight to $\max(R,r)^{p-3}$ to ensure joint continuity everywhere.
+On $[R,M]$ this is the original weight. Fubini's theorem in
+\lean{qc_integral} transfers QC to the integral. The lemma
+\lean{integral_cqc} also gives continuity. Finally,
+\lean{qc_on_bounded} allows a different $M$ for each test. Choose one
+which bounds $u$ at the base matrix and over the compact image of $Q$.
+
+\topic{Recovering the homogeneous ray.}
+Keep $m(p-2)>0$. For any $R>0$ take $b=0$, $a=m\kappa R^p$,
+$\ell=-mR^{p-2}$ and $c=0$. Now $H'(R)=m(p-2)R^{p-2}>0$.
+The resulting $W_R$ agrees with $B$ outside $u\le R$. On the whole cone,
+\[
+  |W_R-B|\le 2|m|(|\kappa|+1)R^p .
+\]
+This is \lean{ray_error}. Taking $R\downarrow0$ proves \lean{ray_cqc}.
+
+\topic{When the line passes the test.}
+For $q(p-2)\ne0$ take $m=-q$ or $m=q$ so that $m(p-2)>0$.
+Use $B(u,v)$ in the first case and $B(u,-v)$ in the second.
+Adding $(C-m\kappa)u^p$ gives $T$ in either case. Its coefficient
+is nonnegative by the test. For $p=2$ use $Cu^2+q\det A$, and for
+$q=0$ use just $Cu^p$. This is \lean{affine_of_rays}.
+
+\proofpage{sec:limits}{From interior contacts to the original integrand}
+
+Both proofs now have the supports they need for a perturbed energy
+$F_\varepsilon$. The supports touch at normalised interior points.
+The order of the next two steps matters. First extend the result to
+every matrix for a fixed $\varepsilon$. Then let $\varepsilon$ tend to zero.
+
+\topic{Undoing the normalisation.}
+A support $h$ at scale one gives $A\mapsto\rho^p h(A/\rho)$ at
+scale $\rho>0$. For a convex lift use
+\[
+ (A,d)\longmapsto\rho^p G(A/\rho,d/\rho^2).
+\]
+The determinant scales quadratically. When the preliminary step used
+a reflection, compose with the same reflection again. Left multiplication
+by $\diag(1,-1)$ interchanges $s$ and $t$ and changes the sign of the
+determinant coordinate. This gives contacts on $|v|<u$. The set is
+dense since adding $r$ to the first diagonal entry can make both $s$
+and $t$ positive for arbitrarily small $r$.
+
+\topic{A finite representative everywhere.}
+In the superquadratic case assume $F\ge0$. For each interior contact choose
+one convex lift whose restriction to the graph lies below $F_\varepsilon$.
+Take the supremum of this nonempty family. For any $(A,d)$ put
+$J=\diag(1,d-\det A)$. The identity
+\[
+  (A,d)=\tfrac12(A+J,\det(A+J))+\tfrac12(A-J,\det(A-J))
+\]
+bounds the supremum by the mean of two finite values of $F_\varepsilon$.
+The supremum is thus convex and continuous on the whole space.
+On the graph it agrees with $F_\varepsilon$ on a dense set, hence
+everywhere (\lean{poly_dense}).
+
+Choose $\varepsilon_n=1/(n+1)$. Truncate each representative below at
+zero. This preserves its values on the graph. The same midpoint bound
+gives a bounded sequence at every $(A,d)$. Its pointwise upper limit
+satisfies the convexity inequality and equals $F$ on the graph
+(\lean{poly_limit}). This proves \lean{super_suff}.
+
+\topic{Passing the integral inequality to the limit.}
+At each contact, apply QC to the minorant and bound the integrand in
+the integral by $F_\varepsilon$. For fixed $\varphi$, continuity in the
+base matrix extends the inequality to all $A$ (\lean{qc_dense}).
+Uniform convergence on the compact set of matrices used in the test
+then gives \lean{qc_limit} and completes \lean{forward} under H1.
+
+\topic{A consequence independent of H1.}
+Taking $\max(F,0)$ preserves rank-one convexity, continuity and the two
+symmetries. Applying \lean{quadratic} or \lean{super_suff} proves
+that $F_+$ is polyconvex for $p\ge2$. The file
+\lean{reports/Corollaries.lean} states this consequence as
+\mbox{\texttt{Audit.positive\_part}}.
+
+
+\clearpage
+\endgroup
+\section{Conventions and scope}\label{sec:conventions}
+
+\topic{Norms.}
+\lean{Plane} is the space of functions from \texttt{Fin 2} to $\R$ with
+the maximum norm. Matrices carry the Frobenius norm. In finite dimension
+these choices give the usual topology and differentiability. The explicit
+Euclidean formulae for $s,t$ determine the disk. Its threshold $s+t=1$
+uses the Euclidean operator norm. The Frobenius norm enters the
+perturbation on p.~\pageref{sec:regular}.
+
+\topic{Tests and integration.}
+The smoothness index of \lean{ContDiff} is infinity. Periodicity is
+imposed separately for each coordinate vector $e_j$. Indexing starts
+at zero, and $(\operatorname{jac}\varphi(x))_{ij}=D\varphi(x)[e_j]_i$.
+The real Bochner integral uses volume restricted to the closed square,
+whose mass is one by \lean{volume_cell}. The lemmas
+\lean{jac_continuous} and \lean{cell_integrable} give integrability for
+continuous energies. Thus the default value of an integral of a
+nonintegrable function plays no role.
+
+\topic{The vertex.}
+Lean assigns zero to division by zero. On the cone $u=0$ forces $v=0$.
+In the homogeneous formula the factor $0^p$ vanishes for $p>1$.
+This agrees with the value forced by homogeneity.
+
+\subsection*{Results beyond the seven statements}
+
+\begingroup\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.225\linewidth}>{\raggedright\arraybackslash}p{.517\linewidth}>{\raggedright\arraybackslash}p{.202\linewidth}@{}}
+\toprule
+Manuscript & Extent of the Lean proof & Status\\
+\midrule
+After Theorem~1.2 & Polyconvexity of $F_+$ for $p\ge2$ (\mbox{\texttt{Audit.positive\_part}} in \lean{reports/Corollaries.lean}). & \proved\\\addlinespace[5pt]
+Lemmas 2.1--2.2 & The full smoothing and Hessian arguments. The proof uses the perturbation on p.~\pageref{sec:regular}. & \missing\\\addlinespace[5pt]
+Proposition 3.1 and Lemma 3.2 & The general projection of a prescribed slope and the convex extension. Selected planes suffice here. & \missing\\\addlinespace[5pt]
+Formula (3.10) & The supremum formula for $p=2$. The proof uses a single perspective representative. & \missing\\\addlinespace[5pt]
+Lemma 4.1 & The coefficient bound implies QC under H1. The proof omits the necessity of the bound for ROC. & \inpart\\\addlinespace[5pt]
+(4.2)--(4.3) and Remarks 4.2--4.3 & The improper integral identities as separate results and the two comparisons in the remarks. & \missing\\\addlinespace[5pt]
+Theorem 4.4 & Two types of supports at interior contacts of strict perturbations. Exact supports everywhere for the original $F$ are outside the proof. & \inpart\\\addlinespace[5pt]
+Proposition 5.1 and Corollary 5.2 & Comparison under contact hypotheses and the support formula on each bounded range of $u$. & \proved\ (variants)\\\addlinespace[5pt]
+Remark 5.4 & The bound of the plane by $\max\{B,0\}$ beyond the second root for $p>2$ (\lean{beyond_root}). The identification with the projected plane of Section~3 is outside the proof. & \proved\ (variant)\\\addlinespace[5pt]
+Example 5.3 and Sections 6--7 & The worked example, the flow and the separation result. & \missing\\\addlinespace[5pt]
+Appendix A & Theorem A.1 is H1. Its projection argument is outside the package. & \textcolor{partamber}{\textbf{assumed}}\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+The formalisation also leaves out automatic regularity, the equivalence of
+different test classes and the general implication from PC to QC.
+
+\clearpage
+\section{The source of the disk inequality}\label{sec:correspondence}
+
+The paper attributes Theorem~A.1 to A.~Agazzi et al.,
+\emph{Sharp Higher Integrability Theory, Part I: The $L^p$-norm of the
+Beurling--Ahlfors transform},
+\href{https://arxiv.org/pdf/2609.28311v2\#page=1}{arXiv:2609.28311v2,
+Theorem~1 and formula~(1), p.~1}. The following comparison specifies
+how that result is read in the formalisation.
+
+\topic{The two complex components.}
+Identify $\R^2$ with $\mathbb C$. For the matrix on
+p.~\pageref{sec:notation}, writing $Az=a_+z+a_-\bar z$ gives
+\[
+ a_+=\tfrac12(a+d+i(c-b)),\qquad
+ a_-=\tfrac12(a-d+i(c+b)).
+\]
+Hence $|a_+|=s$, $|a_-|=t$ and the norm in the source is $u=s+t$.
+Formula~(1) gives exactly the two branches on
+p.~\pageref{sec:assumed}. As a check on orientation,
+$\diag(2,2)$ and $\diag(2,-2)$ both have $u=2$ but give disk values
+$3$ and $-1$, respectively. Exchanging $s$ and $t$ would reverse them.
+
+\topic{The test domain.}
+A smooth function on $\R^2/\Z^2$ lifts to a smooth periodic function on
+the plane. Integrating over the unit cell with its null boundary gives
+the normalised integral on the torus. With this convention the source
+inequality is
+\[
+  0\le \int_Q\bigl[L(A+D\varphi(x))-L(A)\bigr]\dd x .
+\]
+The lemma \lean{Audit.disk_difference_iff} proves that this cell
+inequality, quantified over $A$ and $\varphi$, is equivalent to
+\lean{DiskQC}. The identification of the torus with periodic tests and
+the reading of the cited theorem are mathematical checks outside Lean.
+
+\clearpage
+\section{Files and verification}\label{sec:build}
+
+\topic{Package.}
+The Lake package and its library are named \lean{Paper1}. The package
+directory is \lean{Isotropic/lean}. The toolchain is
+Lean~\lean{v4.37.0-rc1} with Mathlib~\lean{v4.37.0-rc1}, pinned in
+\lean{lake-manifest.json} to
+\lean{31ce06eaadf4a200c0e1407c5f10953cf606b8f8}.
+The library imports Mathlib and nothing else. The disk inequality is
+the hypothesis \lean{DiskQC} of \lean{forward}. No module declares it
+as an axiom or takes it from another library.
+
+\subsection*{Library map}
+
+The counts include comments and blank lines. They cover the import tree
+of \lean{Paper1.lean}. The probes in \lean{reports/} are separate.
+
+\begingroup\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.397\linewidth}>{\raggedright\arraybackslash}p{.349\linewidth}rr@{}}
+\toprule
+Part of the development & Selected modules & Files & Lines\\
+\midrule
+Statements and assembly & \lean{Statements}, \lean{Main}, \lean{Paper1} & 3 & 110\\\addlinespace[5pt]
+Reduction, converse, growth and the quadratic case &
+\lean{Rotation}, \lean{Converse}, \lean{Core}, \lean{Quadratic} & 11 & 1,053\\\addlinespace[5pt]
+Perturbations, support choices and the two-root comparison &
+\lean{Perturb}, \lean{SecondTangent}, \lean{Comparison}, \lean{TwoForms} & 26 & 1,911\\\addlinespace[5pt]
+Contacts, convex lifts and the superquadratic case &
+\lean{ContactTransfer}, \lean{DenseSupport}, \lean{Super} & 12 & 805\\\addlinespace[5pt]
+Periodic integration, disk estimates and quasiconvexity &
+\lean{Blocks}, \lean{GlueQC}, \lean{DenseQC}, \lean{Forward} & 17 & 948\\
+\midrule
+\textbf{Total} & & \textbf{69} & \textbf{4,827}\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\subsection*{What the checks establish}
+
+\topic{Build.}
+The command \texttt{lake build} compiles the 69 modules against the pinned
+dependencies. It reports 19 warnings and no errors. The warnings concern
+style, simplification tactics and the deprecated name \lean{if_neg}.
+The sources contain no \lean{sorry} or \lean{admit} placeholders and
+declare no axioms. The option \lean{autoImplicit} is off, so an unbound
+name in a statement is an error.
+
+\topic{Probes.}
+Four Lean files in \lean{reports/} query the compiled library. Each has
+a \lean{.txt} file with its output next to it.
+
+\begingroup\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.27\linewidth}>{\raggedright\arraybackslash}p{.69\linewidth}@{}}
+\toprule
+Probe & Content of the output\\
+\midrule
+\lean{MainProbes.lean} &
+The types and axioms of \lean{main_goal}, \lean{classification} and the
+seven proofs, with the definitions of \lean{MainGoal}, \lean{DiskQC}
+and \lean{MorreyQC}.\\\addlinespace[5pt]
+\lean{AllAxioms.lean} &
+The axioms of the 209 public declarations written in the sources,
+comprising 158 theorems and 51 definitions, abbreviations and
+structures. All 209 depend only on the three axioms listed below.\\\addlinespace[5pt]
+\lean{DependencyCheck.lean} &
+A traversal of 457 entries, including private and generated
+declarations, across all 69 modules. Each axiom found belongs to the
+same list of three.\\\addlinespace[5pt]
+\lean{Corollaries.lean} &
+The axioms of the four declarations in the namespace \lean{Audit}
+described in Section~\ref{sec:statements}.\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\clearpage
+\phantomsection
+\pdfbookmark[2]{Reproducing the checks}{commands}
+\subsection*{Reproducing the checks}
+
+Run the following commands at the root of the repository with the
+pinned dependencies available. The four Lean probes reproduce the
+corresponding \lean{.txt} files in \lean{reports/} byte for byte.
+
+\begingroup\small
+\begin{verbatim}
+lake build
+lake env lean reports/MainProbes.lean
+lake env lean reports/AllAxioms.lean
+lake env lean reports/Corollaries.lean
+lake env lean reports/DependencyCheck.lean
+LEAN_NUM_THREADS=1 lake env leanchecker --verbose Paper1
+\end{verbatim}
+\endgroup
+
+\topic{Replay.}
+The last command runs the toolchain's \lean{leanchecker}. It rechecks
+all 69 compiled modules against their imports using Lean's own kernel.
+The file \lean{reports/Replay.txt} holds the command, the exit status
+and the module list of one run. All these checks use a single kernel
+implementation.
+
+\topic{A short check of the main result.}
+The following command imports the project in a fresh Lean process. The first four queries give the proposition, its three parts
+and the types of the two indicated proofs.
+
+\begingroup\small
+\begin{verbatim}
+lake env lean --stdin <<'LEAN'
+import Paper1
+open Paper1
+#check @main_goal
+#print MainGoal
+#check @forward
+#check @classification
+#print axioms main_goal
+LEAN
+\end{verbatim}
+\endgroup
+
+\topic{Reading the result.}
+Lean reports \texttt{main\_goal : MainGoal}, \lean{forward} of type
+$\texttt{DiskQC}\to\texttt{TargetROCtoQC}$, and
+\texttt{classification : Target12}. The final line is
+
+\begingroup\small
+\begin{verbatim}
+'Paper1.main_goal' depends on axioms: [propext, Classical.choice, Quot.sound]
+\end{verbatim}
+\endgroup
+
+The axiom list and the hypothesis H1 answer different questions.
+The list records propositional extensionality, classical choice and
+soundness of quotients. The implication in \lean{MainGoal} explicitly
+binds the disk hypothesis. For that reason H1 does not appear in the
+axiom list. The dependency check follows constants in both types and
+proof bodies. Of the seven component proofs, only \lean{forward} reaches
+\lean{DiskQC} and \lean{diskRadius_qc}.
+
+\topic{Identifying the files.}
+The SHA-256 digests identify the two files that this report
+describes. They are \mbox{\lean{Paper1/Statements.lean}} and the manuscript
+of 18 December 2026, \mbox{\texttt{Isotropic rank-one.tex}}.
+
+\begingroup\small
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}l@{}}
+\toprule
+File & SHA-256\\
+\midrule
+Manuscript &
+\small\texttt{4032600003d5bbdce39e5e0ee5c9bdf9fd1cf736b980a40298885230a49a72a7}\\[3pt]
+\lean{Statements.lean} &
+\small\texttt{4df4cb1f2c5af80c8e1b7716ea995235d401136ceb2d556cb2336eeffa0fbd09}\\
+\bottomrule
+\end{tabular*}
+\endgroup
+
+\end{document}

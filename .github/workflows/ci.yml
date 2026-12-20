@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and check (${{ matrix.folder }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - folder: Isotropic
+            library: Paper1
+    defaults:
+      run:
+        working-directory: ${{ matrix.folder }}/lean
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Scan the sources for sorry, axioms and other escape hatches
+        run: |
+          paths="${{ matrix.library }}.lean ${{ matrix.library }}"
+          if [ -d reports ]; then paths="$paths reports"; fi
+          matches=$(grep -rnE '\b(sorry|admit|native_decide|unsafe|implemented_by|opaque)\b|^\s*axiom\b|@\[extern|set_option' \
+            $paths --include='*.lean' || true)
+          if [ -n "$matches" ]; then
+            printf '%s\n' "$matches"
+            echo "::error::the scan should find nothing"
+            exit 1
+          fi
+
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          lake-package-directory: ${{ matrix.folder }}/lean
+          build: true
+
+      - name: Check the axioms behind main_goal
+        # Hypotheses of main_goal, such as DiskQC, are premises of the theorem,
+        # so they are not in this list.
+        run: |
+          lib="${{ matrix.library }}"
+          printf 'import %s\n#print axioms %s.main_goal\n' "$lib" "$lib" > "$RUNNER_TEMP/Axioms.lean"
+          out=$(lake env lean "$RUNNER_TEMP/Axioms.lean")
+          printf '%s\n' "$out"
+          found=$(printf '%s\n' "$out" | sed -n "s/^'$lib.main_goal' depends on axioms: \[\(.*\)\]$/\1/p" \
+            | tr -d ' ' | tr ',' '\n' | LC_ALL=C sort | tr '\n' ' ')
+          if [ "$found" != "Classical.choice Quot.sound propext " ]; then
+            echo "::error::unexpected axioms: $found"
+            exit 1
+          fi
+
+      - name: Compare the probes in reports/ with their stored outputs
+        run: |
+          shopt -s nullglob
+          for probe in reports/*.lean; do
+            stored="${probe%.lean}.txt"
+            [ -f "$stored" ] || continue
+            echo "== $probe"
+            lake env lean "$probe" > "$RUNNER_TEMP/probe.txt"
+            diff -u "$stored" "$RUNNER_TEMP/probe.txt"
+          done
+
+      - name: Replay the compiled modules with leanchecker
+        run: |
+          LEAN_NUM_THREADS=1 lake env leanchecker --verbose "${{ matrix.library }}" > "$RUNNER_TEMP/replay.txt"
+          tail -n 3 "$RUNNER_TEMP/replay.txt"

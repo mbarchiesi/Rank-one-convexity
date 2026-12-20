@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use these formalizations, please cite the corresponding paper."
+title: "Rank-one convexity: Lean formalizations"
+type: software
+authors:
+  - family-names: Barchiesi
+    given-names: Marco
+license: Apache-2.0
+repository-code: "https://github.com/mbarchiesi/Rank-one-convexity"
+keywords:
+  - Lean
+  - Mathlib
+  - formal verification
+  - rank-one convexity
+  - quasiconvexity
+  - polyconvexity
+preferred-citation:
+  type: unpublished
+  title: "Quasiconvexity and polyconvexity of homogeneous isotropic integrands in the plane"
+  authors:
+    - family-names: Barchiesi
+      given-names: Marco
+    - family-names: Mantegazza
+      given-names: Carlo
+  year: 2026
+  url: "https://cvgmt.sns.it/paper/8377/"
+  notes: "Preprint"
