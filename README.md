@@ -6,12 +6,11 @@ development verifies and a self-contained Lake package.
 
 | Folder | Paper | What Lean proves | Lean package |
 |---|---|---|---|
-| [`Isotropic/`](Isotropic) | M. Barchiesi and C. Mantegazza, *Quasiconvexity and polyconvexity of homogeneous isotropic integrands in the plane*, preprint (2026), [cvgmt](https://cvgmt.sns.it/paper/8377/) | Theorems 1.1 and 1.2; one direction of Theorem 1.1 assumes the inequality of Agazzi et al. for the disk integrand | [`Isotropic/lean`](Isotropic/lean), library `Paper1` |
+| [`Isotropic/`](Isotropic) | M. Barchiesi and C. Mantegazza, *Quasiconvexity and polyconvexity of homogeneous isotropic integrands in the plane*, preprint (2026), [Hexagon 2612.04774v2](https://hexagonmath.org/2612.04774v2) | Theorems 1.1 and 1.2; one direction of Theorem 1.1 assumes the inequality of Agazzi et al. for the disk integrand | [`Isotropic/lean`](Isotropic/lean), library `Paper1` |
 
 The formalization of a second paper will be added in a folder of its own.
 
-The papers are also on the CVGMT preprint server. The README of each folder
-says what is formalized, which hypotheses are assumed,
+Each folder’s README explains what is formalized, which hypotheses are assumed,
 how to check the formalization and how AI was used.
 
 ## Checking the formalizations

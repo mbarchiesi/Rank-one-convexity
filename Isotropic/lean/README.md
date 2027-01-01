@@ -1,6 +1,6 @@
 # Theorems 1.1 and 1.2 of the isotropic paper in Lean 4
 
-This formalisation covers seven conclusions of M. Barchiesi and C. Mantegazza, *Quasiconvexity and polyconvexity of homogeneous isotropic integrands in the plane*, preprint (2026), [https://cvgmt.sns.it/paper/8377/](https://cvgmt.sns.it/paper/8377/), version of 18 December 2026 ([PDF](../Isotropic_rank-one.pdf), [TeX](../Isotropic_rank-one.tex)). The library is called `Paper1`. The definitions and the seven propositions are in [Statements.lean](Paper1/Statements.lean), which imports only Mathlib. The [final theorem](Paper1/Main.lean) is
+This formalisation covers seven conclusions of M. Barchiesi and C. Mantegazza, *Quasiconvexity and polyconvexity of homogeneous isotropic integrands in the plane*, preprint (2026), [Hexagon 2612.04774v2](https://hexagonmath.org/2612.04774v2). The manuscript in this repository is dated 18 December 2026 ([PDF](../Isotropic_rank-one.pdf), [TeX](../Isotropic_rank-one.tex)). The library is called `Paper1`. The definitions and the seven propositions are in [Statements.lean](Paper1/Statements.lean), which imports only Mathlib. The [final theorem](Paper1/Main.lean) is
 
 ```lean
 theorem main_goal : MainGoal := ⟨classification, converse, forward⟩

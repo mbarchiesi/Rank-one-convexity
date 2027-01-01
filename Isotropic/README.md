@@ -4,7 +4,7 @@ Lean 4 / Mathlib formalization of Theorems 1.1 and 1.2 of the paper
 
 > M. Barchiesi and C. Mantegazza, *Quasiconvexity and polyconvexity of
 > homogeneous isotropic integrands in the plane*, preprint (2026),
-> [https://cvgmt.sns.it/paper/8377/](https://cvgmt.sns.it/paper/8377/).
+> [Hexagon 2612.04774v2](https://hexagonmath.org/2612.04774v2).
 
 **One implication is conditional.** Lean proves that rank-one convexity implies
 quasiconvexity, one direction of Theorem 1.1, from the inequality of Agazzi et
@@ -14,9 +14,8 @@ which the paper proves in Appendix A. That inequality is not proved in Lean: it
 is the hypothesis `DiskQC`. The other direction of Theorem 1.1 and all of
 Theorem 1.2 are proved without it.
 
-This folder contains the paper (the PDF posted on the preprint page, version
-of 18 December 2026, and its TeX source), a report on what the Lean development
-verifies, and the Lean package:
+This folder contains the manuscript dated 18 December 2026 (PDF and TeX),
+a report on what the Lean development verifies, and the Lean package.
 
 | Paper | Report on the formalization | Lean package | Statements to read |
 |---|---|---|---|
@@ -155,6 +154,6 @@ and [`NOTICE`](../NOTICE).
   title  = {Quasiconvexity and polyconvexity of homogeneous isotropic integrands in the plane},
   year   = {2026},
   note   = {Preprint},
-  url    = {https://cvgmt.sns.it/paper/8377/}
+  url    = {https://hexagonmath.org/2612.04774v2}
 }
 ```
